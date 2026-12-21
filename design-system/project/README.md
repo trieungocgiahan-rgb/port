@@ -13,7 +13,7 @@ A playful "vintage candy jar" wellness system for Gen Z girls: fun, glossy, a li
 ## Visual foundations
 
 ### Colour
-- Page is `bg` (soft lavender; deep plum in dark). Cards are `card`, quiet tiles `card-soft`. Text is `ink`, secondary text `ink-muted`.
+- Page is `bg` (soft lavender; deep plum in dark). Cards are `card`, quiet tiles `card-soft`. Text is `ink`, secondary text `ink-muted`. Dark-mode `ink` is a softened off-white (#ece4f5, ≥ 11:1) rather than near-white, so light text on plum does not halate.
 - **One candy per area**, used as flat, saturated fields. Put the area class on a container (`cj-area-legs`, `cj-area-upper`, `cj-area-cardio`, `cj-area-protein`, `cj-area-sleep`) and components pick up `--area`, `--area-pop`, `--area-btn`, `--area-on-btn`, `--area-shadow`:
 
 | area | field | pop | button | label on button |
@@ -33,9 +33,14 @@ A playful "vintage candy jar" wellness system for Gen Z girls: fun, glossy, a li
 - In dark mode the candies step slightly brighter (dark values in `tokens.json`); light candy fields still take plum `on-candy`.
 
 ### Type
-- Headings and big numbers: `display` family (Fredoka 600, Nunito 800 fallback), **always lowercase**, 32–48px: `display-xl` 48, `display-lg` 40, `heading` 32, `title` 24. Add `cj-lower` / `cj-title` to force lowercase.
-- Body and labels: `sans` family (DM Sans, Inter fallback), 16px: `body` 400, `label` 700. `meta` 14px 500 in `ink-muted` is the smallest text allowed.
-- Both faces are Google Fonts; `components/bundle.css` imports them.
+- **Both faces must carry the full Vietnamese set** (the `vietnamese` subset: ẳ ế ộ ữ …). A face without it drops those letters to a system fallback mid-word, and the mixed glyphs are what make text tiring to read. Never swap in a face that lacks it.
+- Headings and big numbers: `display` family (Baloo 2; Nunito fallback, also Vietnamese-complete), **always lowercase**: `display-xl` 44/52 700 (jar card name), `display-lg` 36/44 700 (one screen title), `heading` 32/40 600, `title` 24/32 600. Use 700 only at 36px and up; smaller sizes take 600 so the counters stay open. Add `cj-title` / `cj-lower` to force lowercase.
+- Body and labels: `sans` family (Be Vietnam Pro, drawn for Vietnamese marks): `body` 17/26 400, `label` 16/22 600, `meta` 14/20 500 in `ink-muted`. 14px is the smallest text allowed.
+- **Line height never under 1.18 for display and 1.5 for body copy:** Vietnamese stacks marks above and below the letters, and tighter leading makes lines collide. No negative letter-spacing.
+- Keep running text under 60 characters a line (`cj-prose`, which also avoids one-word last lines). Titles balance their lines (`text-wrap: balance`), so "lưng thẳng / vai xinh" never leaves "xinh" alone.
+- Numbers that change or sit in columns (grams, minutes, sets, the numbers inside rings) use tabular figures (`cj-num`; built into `cj-ring-value` and `cj-stat-num`), so they do not shift as they update.
+- At most three weights on a screen: 400 for reading, 600 for labels and small titles, 700 for one big name or number. Bold is a signal, not a texture.
+- `components/bundle.css` loads exactly those five font files in one request (Baloo 2 600/700, Be Vietnam Pro 400/500/600) with `display=swap`. Google serves only the subsets a page uses. In an app, add `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`, or self-host the same five files.
 
 ### Shape and surface
 - Everything is rounded. Cards `radius-card` (28px), inner tiles `radius-tile` (16px), buttons, chips and bars `radius-pill`.
@@ -56,6 +61,7 @@ A playful "vintage candy jar" wellness system for Gen Z girls: fun, glossy, a li
 ### States and accessibility
 - Every tap target is at least `tap-min` (44px) both ways.
 - Focus: a solid 3px `focus` outline at 3px offset (≥ 9.6:1 on `bg` and `card` in both themes).
+- Text respects the reader's own size setting: size in `rem` in the app (the px values here are at the 16px default) and let layouts grow; never lock text size.
 - On / off states change fill lightness and add a ring, never hue alone. Disabled is 50% opacity with its label kept.
 
 ## Iconography

@@ -6,5 +6,5 @@ A white card for one area's daily number: lowercase title, a little candy tag, t
 
 **Rules**
 - Titles are product-name short and benefit-first: "đạm đủ chưa", "ngủ ngon", "tim khoẻ", "tiến độ".
-- Number in Fredoka 40px `ink`; unit in DM Sans `ink-muted`. The candy appears only in the tag and the bar: the card itself stays `card`.
+- Number in Baloo 2 36/44 700 `ink` with tabular figures; unit in Be Vietnam Pro `ink-muted`. The candy appears only in the tag and the bar: the card itself stays `card`.
 - The hint suggests, never scolds: "thêm một hũ sữa chua là vừa đẹp", not "bạn thiếu 18 g đạm".

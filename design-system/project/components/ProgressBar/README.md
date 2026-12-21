@@ -8,7 +8,7 @@ A 16px candy bar, fully rounded, for weekly totals and lists where a ring would 
   <div class="cj-bar-fill" style="width:66.7%"></div>
 </div>
 ```
-The consumer gives the width, the ARIA values and a text row above it: the label left in `label` weight, the "2 / 3 buổi" count right in `ink-muted`.
+The consumer gives the width, the ARIA values and a text row above it: the label left in `label` weight, the "2 / 3 buổi" count right in `ink-muted` with `cj-num`.
 
 **Rules**
 - Track `card-soft`, fill `--area-pop` with the sheen, height `bar-height`, `radius-pill`.

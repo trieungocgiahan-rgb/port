@@ -17,6 +17,6 @@ The consumer gives the progress `p` (0–1, clamped), the value text, the unit /
 
 **Rules**
 - Stroke is `ring-stroke` (14px), round caps. The track is the area's light candy at 55%, the fill its pop, the sheen a thin `sheen` arc along the outer edge.
-- Always show the number in the middle (`title` size, `ink`) and the goal under it (`ink-muted`). Several pops are under 3:1 against `bg`, so the ring is never the only carrier of the value.
+- Always show the number in the middle (`title` size, `ink`, tabular figures) and the goal under it (`ink-muted`). Several pops are under 3:1 against `bg`, so the ring is never the only carrier of the value.
 - Fill animates over `dur-fill` with `ease-spring`; under reduced motion set the final offset directly.
 - Over 100%: clamp the ring at full and say it in the copy ("vượt mục tiêu rồi"), never a second lap.

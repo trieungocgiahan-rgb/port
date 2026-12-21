@@ -19,6 +19,6 @@ The consumer gives the area class, the session name, 1–3 meta pills and one bu
 
 **Rules**
 - One jar card per screen, at the top of home. It is the only full-candy surface on that screen.
-- The name is benefit-first and short (2–4 words): "chân căng", "lưng thẳng vai xinh", "tim khoẻ bơi xa". It sits in `display-xl` (48px Fredoka), `on-candy`.
+- The name is benefit-first and short (2–4 words): "chân căng", "lưng thẳng vai xinh", "tim khoẻ bơi xa". It sits in `display-xl` (44/52 Baloo 2 700), `on-candy`; keep it to two lines at most.
 - Top corners are `radius-lid` (40px), bottom `radius-card` (28px). The lid is `--area-pop` with the sheen and soft vertical ridges.
 - When the workout is finished, add `cj-wobble` once and swap the button copy to a small win ("giỏi ghê, xong rồi đó"). Rest days use `cj-area-sleep`.
