@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>candy jar</title>
+<meta name="claude:search" content="Một app tập luyện và sức khoẻ vui vẻ kiểu hũ kẹo dẻo, bằng tiếng Việt. Xem buổi tập hôm nay, ghi từng hiệp với gợi ý tăng tạ, ghi đạm theo món ăn, ghi giờ ngủ và cardio, rồi xem tiến độ tuần. Giao diện tím lavender với màu kẹo hồng, tím, bạc hà, cam san hô và vàng bơ; giống một app theo dõi gym và dinh dưỡng.">
+<meta name="theme-color" content="#e9e1f5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#e9e1f5,#1e1726);
+  --card:light-dark(#fff,#2a2133);
+  --soft:light-dark(#f6f1fc,#33293e);
+  --line:light-dark(#d9cdea,#43384f);
+  --ink:light-dark(#3a3242,#ece4f5);
+  --muted:light-dark(#6b6275,#c4b8d2);
+  --on-candy:#3a3242;--on-pop:#241c2b;--on-deep:#fff;
+  --pink:light-dark(#e8a8c0,#f2b6cd);--pink-pop:light-dark(#ff5fa2,#ff78b2);
+  --lilac:light-dark(#b9a3e3,#c7b4ee);--lilac-pop:light-dark(#8b5cf6,#a07bff);--lilac-deep:#7a4aea;
+  --mint:light-dark(#a8d8c0,#b6e3cd);--mint-pop:light-dark(#2bc48a,#3dd69a);
+  --coral:light-dark(#f2a88a,#f7b79c);--coral-pop:light-dark(#ff7a45,#ff8c5c);
+  --butter:light-dark(#ffe48a,#ffe9a0);--butter-pop:light-dark(#ffc93c,#ffd25c);
+  --sheen:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.42));
+  --focus:light-dark(#3a3242,#ece4f5);
+  --shadow:0 10px 28px -14px light-dark(rgba(58,50,66,.28),rgba(0,0,0,.6));
+  --display:"Baloo 2","Nunito",ui-rounded,system-ui,sans-serif;
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+.a-legs{--area:var(--pink);--pop:var(--pink-pop);--btn:var(--pink-pop);--on-btn:var(--on-pop);--glow:rgba(255,95,162,.55)}
+.a-upper{--area:var(--lilac);--pop:var(--lilac-pop);--btn:var(--lilac-deep);--on-btn:var(--on-deep);--glow:rgba(122,74,234,.5)}
+.a-cardio{--area:var(--mint);--pop:var(--mint-pop);--btn:var(--mint-pop);--on-btn:var(--on-pop);--glow:rgba(43,196,138,.5)}
+.a-protein{--area:var(--coral);--pop:var(--coral-pop);--btn:var(--coral-pop);--on-btn:var(--on-pop);--glow:rgba(255,122,69,.5)}
+.a-sleep{--area:var(--butter);--pop:var(--butter-pop);--btn:var(--butter-pop);--on-btn:var(--on-pop);--glow:rgba(230,170,20,.45)}
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.53 var(--sans);overflow-x:clip;font-kerning:normal;text-rendering:optimizeLegibility}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{-webkit-font-smoothing:antialiased}}
+:root[data-theme=dark] body{-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-transform:lowercase;margin:0;text-wrap:balance;line-height:1.2}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--muted)}
+.meta{font-size:14px;line-height:20px;font-weight:500;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+main{max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:8px 4px 20px}
+.top h1{font-size:36px;line-height:44px;font-weight:700}
+.stack{display:grid;gap:16px}
+
+/* buttons */
+.btn{appearance:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:11px 24px;border-radius:999px;
+  background-color:var(--btn,var(--pink-pop));background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 55%);color:var(--on-btn,var(--on-pop));
+  box-shadow:0 10px 22px -8px var(--glow,rgba(255,95,162,.55));font-size:16px;line-height:22px;font-weight:600;transition:transform .18s var(--spring)}
+.btn:active{transform:scale(.96)}
+.btn.lg{min-height:56px;font-size:18px;line-height:24px;padding:16px 32px}
+.btn.block{display:flex;width:100%}
+.btn.soft{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.btn.quiet{background:var(--soft);color:var(--ink);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.link{appearance:none;border:0;background:none;min-height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:15px;line-height:20px;font-weight:600;transition:transform .18s var(--spring)}
+.chip:active{transform:scale(.96)}
+.chip b{font-weight:600;color:var(--muted)}
+.chip[aria-pressed=true]{background-color:var(--area,var(--pink));background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 60%);color:var(--on-candy);box-shadow:inset 0 0 0 2px var(--pop,var(--pink-pop))}
+.chip[aria-pressed=true] b{color:var(--on-candy)}
+
+/* cards */
+.card{background:var(--card);border-radius:28px;padding:24px;box-shadow:var(--shadow);display:grid;gap:14px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-h h2{font-size:24px;line-height:32px;flex:1}
+.card-h .tag{flex:none}
+.tag{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:var(--area);color:var(--on-candy);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.big{font-family:var(--display);font-weight:700;font-size:36px;line-height:44px;font-variant-numeric:tabular-nums lining-nums}
+.big small{font-family:var(--sans);font-size:16px;font-weight:500;color:var(--muted);margin-left:4px}
+.bar{height:16px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background-color:var(--pop);background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 60%);transition:width .9s var(--spring)}
+
+/* jar */
+.jar{position:relative;border-radius:40px 40px 28px 28px;background:var(--area);color:var(--on-candy);box-shadow:0 14px 30px -12px var(--glow);overflow:hidden;isolation:isolate}
+.lid{height:28px;margin:0 16px;border-radius:0 0 16px 16px;background-color:var(--pop);background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 70%),repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 14px,rgba(255,255,255,.28) 14px 18px)}
+.blob{position:absolute;z-index:-1;width:128px;height:128px;right:-44px;top:30px;border-radius:999px;background:var(--pop);opacity:.35}
+.jar-b{padding:20px 28px 28px;display:grid;gap:14px}
+.jar .kick{font-size:14px;line-height:20px;font-weight:600}
+.jar h2{font-size:44px;line-height:52px;font-weight:700;max-width:10ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.55);font-size:14px;line-height:20px;font-weight:600}
+.jar .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.jar .link{color:var(--on-candy)}
+
+/* stepper */
+.step{justify-self:start;display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px}
+.step button{appearance:none;border:0;width:44px;height:44px;border-radius:999px;background:var(--card);font-size:22px;line-height:1;font-weight:600;box-shadow:0 2px 6px -3px rgba(58,50,66,.3)}
+.step button:active{transform:scale(.94)}
+.step output{min-width:64px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+.step.xl output{font-family:var(--display);font-size:32px;line-height:40px;min-width:120px;font-weight:700}
+.entries{display:flex;flex-wrap:wrap;gap:6px}
+.entry{appearance:none;border:0;min-height:36px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500;color:var(--muted)}
+.entry::after{content:" ×";font-weight:600}
+.add{display:flex;gap:8px}
+.add input{width:96px;min-height:44px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font-size:16px;font-variant-numeric:tabular-nums}
+
+/* workout */
+.wk-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;margin:-20px -16px 16px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:var(--bg)}
+.wk-top h1{font-size:28px;line-height:36px;font-weight:700;flex:1}
+.back{appearance:none;border:0;width:44px;height:44px;border-radius:999px;background:var(--card);font-size:24px;box-shadow:var(--shadow)}
+.ex.done{opacity:.72}
+.ex .cue{font-size:15px;line-height:22px;color:var(--muted)}
+.sug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.up{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--area);color:var(--on-candy);font-size:13px;font-weight:600}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sets{display:grid;gap:8px}
+.set{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:999px;background:var(--soft)}
+.set .n{flex:1;font-size:15px;font-weight:600;color:var(--muted)}
+.set .step{background:none;padding:0}
+.set .step output{min-width:44px}
+.tick{appearance:none;border:2px solid var(--line);width:48px;height:48px;border-radius:999px;background:var(--card);display:grid;place-items:center;transition:transform .18s var(--spring)}
+.tick svg{width:22px;height:22px;stroke:var(--muted);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tick[aria-pressed=true]{border-color:transparent;background-color:var(--btn);background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 60%)}
+.tick[aria-pressed=true] svg{stroke:var(--on-btn)}
+.tick:active{transform:scale(.92)}
+.set.on{background:var(--area);color:var(--on-candy)}
+.set.on .n{color:var(--on-candy)}
+
+/* progress */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.wd{display:grid;gap:6px;justify-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.dot{width:36px;height:36px;border-radius:999px;background:var(--soft);display:grid;place-items:center}
+.dot.on{background-color:var(--pop);background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 60%)}
+.dot.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ring{display:grid;justify-items:center;gap:6px;text-align:center}
+.ring-v{position:relative;display:grid;place-items:center}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring .t{fill:none;stroke:var(--area);stroke-width:13;opacity:.55}
+.ring .f{fill:none;stroke:var(--pop);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .9s var(--spring)}
+.ring .s{fill:none;stroke:var(--sheen);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .9s var(--spring)}
+.ring-l{position:absolute;inset:0;display:grid;place-content:center;line-height:1.1}
+.ring-l b{font-family:var(--display);font-size:24px;line-height:30px;font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+.ring-l span{font-size:13px;color:var(--muted);font-weight:500}
+.ring p{font-size:15px;font-weight:600}
+.list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .r{text-align:right;white-space:nowrap}
+.dl{display:grid;gap:10px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+select{min-height:44px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font-size:16px;font-weight:500}
+.sync{display:flex;align-items:center;gap:8px}
+.sync i{width:10px;height:10px;border-radius:999px;background:var(--muted)}
+.sync.ok i{background:var(--mint-pop)}
+
+/* nav, toast, rest, sheet */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--card);box-shadow:0 12px 30px -10px light-dark(rgba(58,50,66,.35),rgba(0,0,0,.7));width:min(400px,calc(100% - 32px))}
+nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:15px;font-weight:600}
+nav a[aria-current=page]{background:var(--soft);color:var(--ink)}
+nav a[aria-current=page]::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--pink-pop)}
+body.wk nav{display:none}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:12px 18px 12px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-size:16px;line-height:22px;font-weight:600}
+#toast[hidden]{display:none}
+#toast i{flex:none;width:32px;height:32px;border-radius:999px;background-color:var(--pop,var(--pink-pop));background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 60%)}
+body.wk #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+#rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 20px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);font-weight:600}
+#rest[hidden]{display:none}
+#rest b{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;min-width:3.2ch}
+#rest button{appearance:none;border:0;min-height:44px;padding:0 18px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:600}
+.finish{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom));margin-top:8px}
+dialog{border:0;padding:0;background:transparent;max-width:560px;width:100%;margin:auto auto 0;color:var(--ink)}
+dialog::backdrop{background:rgba(30,23,38,.45)}
+.sheet{background:var(--card);border-radius:28px 28px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px;max-height:88vh;overflow:auto}
+.sheet h2{font-size:28px;line-height:36px}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;border:0;display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 16px;border-radius:20px;background:var(--soft);text-align:left;font-weight:600}
+.opt i{flex:none;width:28px;height:28px;border-radius:999px;background:var(--pop)}
+.opt span{flex:1}
+.opt small{font-weight:500;color:var(--muted);font-size:14px}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pop);background:var(--area);color:var(--on-candy)}
+.opt[aria-pressed=true] small{color:var(--on-candy)}
+
+@keyframes wob{0%{transform:scale(1,1)}25%{transform:scale(1.05,.95)}45%{transform:scale(.97,1.03)}65%{transform:scale(1.02,.98)}100%{transform:scale(1,1)}}
+.wobble{animation:wob .7s var(--spring) 1}
+@keyframes pin{from{transform:translate(-50%,8px) scale(.96);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
+#toast:not([hidden]){animation:pin .32s var(--spring) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.btn:active,.chip:active,.tick:active,.step button:active{transform:none}}
+
+@media (min-width:900px){
+  main{max-width:1040px}
+  .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .home>.jar{grid-column:1/-1}
+  .jar h2{max-width:none}
+  .jar .btn.block{max-width:420px}
+  .prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<div id="rest" hidden role="timer" aria-live="off"><span>nghỉ</span><b class="num" id="rest-t">1:30</b><button type="button" data-act="rest-skip">bỏ qua</button></div>
+<div id="toast" role="status" hidden><i></i><span id="toast-t"></span></div>
+<nav aria-label="chính">
+  <a href="#today" data-tab="today">hôm nay</a>
+  <a href="#progress" data-tab="progress">tiến độ</a>
+  <a href="#me" data-tab="me">tôi</a>
+</nav>
+<dialog id="sheet"><div class="sheet" id="sheet-b"></div></dialog>
+
+<script>
+{
+/* ---------- data: training, food, sleep (evidence-based defaults) ---------- */
+// lo/hi: rep range for double progression; inc: kg added once every set hits hi; rest in seconds.
+const EX = {
+  hip:   {n:'hip thrust', cue:'đẩy hông lên, siết mông 1 giây ở đỉnh', lo:8, hi:12, sets:3, w:20, inc:2.5, rest:90},
+  gob:   {n:'goblet squat', cue:'ngực mở, gối đi theo hướng mũi chân', lo:8, hi:12, sets:3, w:8, inc:2, rest:90},
+  rdl:   {n:'romanian deadlift', cue:'đẩy hông ra sau, lưng thẳng, căng đùi sau là đúng', lo:8, hi:12, sets:3, w:12, inc:2, rest:90},
+  bss:   {n:'bulgarian split squat', cue:'thân hơi đổ về trước để vào mông nhiều hơn', lo:8, hi:12, sets:3, w:0, inc:2, rest:75, per:'mỗi chân'},
+  walk:  {n:'đi ngang với dây kháng lực', cue:'gối hơi chùng, bước nhỏ, không kéo lê chân', lo:12, hi:20, sets:2, w:0, inc:0, rest:45, unit:'bước', per:'mỗi bên'},
+  lat:   {n:'lat pulldown', cue:'kéo thanh về ngực trên, khuỷu tay hướng xuống', lo:8, hi:12, sets:3, w:20, inc:2.5, rest:90},
+  row:   {n:'chèo tạ đơn', cue:'kéo khuỷu về hông, vai không nhún', lo:8, hi:12, sets:3, w:8, inc:1, rest:75, per:'mỗi tay'},
+  ohp:   {n:'đẩy vai tạ đơn', cue:'siết bụng, đẩy thẳng lên, không ưỡn lưng', lo:8, hi:12, sets:3, w:4, inc:1, rest:75},
+  push:  {n:'chống đẩy nghiêng', cue:'tay lên ghế, thân thẳng như tấm ván', lo:6, hi:12, sets:3, w:0, inc:0, rest:60},
+  face:  {n:'face pull', cue:'kéo dây về ngang mắt, mở khuỷu ra hai bên', lo:12, hi:15, sets:2, w:10, inc:2.5, rest:60},
+  plank: {n:'plank', cue:'siết mông và bụng, thở đều', lo:20, hi:45, sets:2, w:0, inc:0, rest:45, unit:'giây'}
+};
+const PLANS = {
+  legs:   {area:'legs', name:'chân căng', min:45, ex:['hip','gob','rdl','bss','walk']},
+  upper:  {area:'upper', name:'lưng thẳng vai xinh', min:40, ex:['lat','row','ohp','push','face','plank']},
+  cardio: {area:'cardio', name:'tim khoẻ bơi xa', min:30},
+  rest:   {area:'sleep', name:'nghỉ xinh', min:10}
+};
+const MOB = [['xoay hông','1 phút mỗi bên'],['mèo – bò','10 lần'],['giãn gập hông quỳ','45 giây mỗi bên'],['giãn đùi sau','45 giây mỗi bên'],['thở hộp 4-4-4-4','2 phút']];
+const FOODS = [['2 quả trứng',12],['ức gà 100 g',31],['thịt / cá 100 g',22],['tô phở bò',24],['sữa chua hy lạp',10],['1 muỗng whey',24]];
+const CARDIO = ['bơi','đi bộ nhanh','đạp xe','nhảy'];
+const DAYS = ['chủ nhật','thứ hai','thứ ba','thứ tư','thứ năm','thứ sáu','thứ bảy'];
+const SHORT = ['CN','T2','T3','T4','T5','T6','T7'];
+const PROTEIN_PER_KG = 1.6, CARDIO_WEEK = 150;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const today = () => dkey(new Date());
+const hm = h => h == null ? '–' : `${Math.floor(h)}h${pad(Math.round((h % 1) * 60))}`;
+const kgs = w => (Math.round(w * 10) / 10).toLocaleString('vi-VN');
+const round5 = x => Math.round(x / 5) * 5;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---------- state ---------- */
+const LS = 'candyjar.v1';
+const blankProfile = () => ({k:'profile', kg:52, sleep:8, plan:['rest','legs','cardio','upper','rest','legs','cardio'], u:0});
+let S = {profile: blankProfile(), days:{}, sessions:{}, draft:null, dirty:[]};
+try { const raw = localStorage.getItem(LS); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+S.profile = Object.assign(blankProfile(), S.profile);
+if (!Array.isArray(S.profile.plan) || S.profile.plan.length !== 7) S.profile.plan = blankProfile().plan;
+S.days = S.days || {}; S.sessions = S.sessions || {};
+const dirty = new Set(S.dirty || []);
+let rest = null, wobble = false, sync = 'local';
+
+const blankDay = k => ({k:'d-'+k, protein:[], sleep:null, cardio:[], mob:[], swap:null, u:0});
+const getDay = k => S.days[k] || blankDay(k);
+const touchDay = k => S.days[k] || (S.days[k] = blankDay(k));
+const docOf = id => id === 'profile' ? S.profile : id.startsWith('d-') ? S.days[id.slice(2)] : S.sessions[id.slice(2)];
+const putDoc = (id, v) => { if (id === 'profile') S.profile = Object.assign(blankProfile(), v); else if (id.startsWith('d-')) S.days[id.slice(2)] = Object.assign(blankDay(id.slice(2)), v); else if (id.startsWith('s-')) S.sessions[id.slice(2)] = v; };
+
+function persist() {
+  S.dirty = [...dirty];
+  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+}
+function commit(id) {
+  const o = docOf(id); if (o) o.u = Date.now();
+  dirty.add(id); persist(); render(); flushSoon();
+}
+
+/* ---------- sync to the person's private storage on claude.ai ---------- */
+let db = null, base = '', flushing = false, ft = 0;
+const flushSoon = () => { clearTimeout(ft); ft = setTimeout(flush, 700); };
+async function flush() {
+  if (!db || flushing || !dirty.size) return;
+  flushing = true; let failed = false;
+  for (const id of [...dirty]) {
+    const o = docOf(id), ref = db.doc(base + '/' + id);
+    try { if (o) await ref.set(JSON.parse(JSON.stringify(o))); else await ref.delete(); dirty.delete(id); }
+    catch (e) { failed = true; break; }
+  }
+  flushing = false; persist();
+  setSync(failed ? 'err' : 'ok');
+  if (!failed && dirty.size) flushSoon();
+}
+function setSync(s) { sync = s; const el = $('#sync'); if (el) el.replaceWith(syncEl()); }
+const syncText = () => ({ok:'đã lưu vào tài khoản, mở máy khác vẫn thấy', err:'chưa đồng bộ được, đang giữ trên máy này', local:'đang lưu trên máy này', wait:'đang kết nối…'})[sync];
+const syncEl = () => { const p = document.createElement('p'); p.id = 'sync'; p.className = 'sync meta' + (sync === 'ok' ? ' ok' : ''); p.innerHTML = '<i></i>'; p.append(syncText()); return p; };
+
+async function connect() {
+  if (!window.claude || !window.claude.use) return;
+  setSync('wait');
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000));
+  try {
+    const [user, d] = await Promise.all([claude.use('user'), claude.use('db')]);
+    if (!user || !d) return setSync('local');
+    const uid = await user.id(); if (!uid) return setSync('local');
+    base = 'data/users/' + uid;
+    const snap = await Promise.race([d.collection(base).get(), timeout]);
+    const seen = new Set();
+    for (const doc of snap.docs) {
+      const v = doc.data(); if (!v) continue;
+      const id = doc.id || v.k; seen.add(id);
+      const local = docOf(id);
+      if (!local || (v.u || 0) > (local.u || 0)) { putDoc(id, JSON.parse(JSON.stringify(v))); dirty.delete(id); }
+      else if ((local.u || 0) > (v.u || 0)) dirty.add(id);
+    }
+    const ids = ['profile', ...Object.keys(S.days).map(k => 'd-'+k), ...Object.keys(S.sessions).map(k => 's-'+k)];
+    for (const id of ids) if (!seen.has(id) && (docOf(id)?.u || 0) > 0) dirty.add(id);
+    db = d; persist(); render(); setSync('ok'); flush();
+  } catch (e) { setSync(db ? 'err' : 'local'); }
+}
+
+/* ---------- derived ---------- */
+const planFor = k => getDay(k).swap || S.profile.plan[parseKey(k).getDay()];
+const proteinGoal = () => round5(S.profile.kg * PROTEIN_PER_KG);
+const proteinOf = k => getDay(k).protein.reduce((a, e) => a + e.g, 0);
+const sessionsOn = k => Object.values(S.sessions).filter(s => s.date === k);
+function weekKeys(ref = new Date()) {
+  const d = new Date(ref); const off = (d.getDay() + 6) % 7; d.setDate(d.getDate() - off);
+  return Array.from({length:7}, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return dkey(x); });
+}
+function lastLog(k) {
+  let best = null;
+  for (const s of Object.values(S.sessions)) {
+    const e = (s.ex || []).find(x => x.k === k && x.reps.length);
+    if (e && (!best || s.end > best.end)) best = {end:s.end, w:e.w, reps:e.reps};
+  }
+  return best;
+}
+// double progression: same load until every set reaches the top of the range, then add the smallest step
+function suggest(k) {
+  const E = EX[k], L = lastLog(k);
+  if (!L) return {w:E.w, r:E.lo, first:true};
+  const minR = Math.min(...L.reps);
+  if (L.reps.length >= E.sets && minR >= E.hi) return E.inc ? {w:+(L.w + E.inc).toFixed(1), r:E.lo, up:true} : {w:L.w, r:E.hi, top:true};
+  return {w:L.w, r:Math.min(E.hi, Math.max(E.lo, minR + 1))};
+}
+const bestW = k => Math.max(-1, ...Object.values(S.sessions).flatMap(s => (s.ex || []).filter(e => e.k === k && e.reps.length).map(e => e.w)));
+
+/* ---------- toast ---------- */
+let tt = 0;
+function toast(text, area = 'legs') {
+  const t = $('#toast'); t.className = 'a-' + area; $('#toast-t').textContent = text;
+  t.hidden = true; void t.offsetWidth; t.hidden = false;
+  clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200);
+}
+
+/* ---------- views ---------- */
+const view = () => { const h = location.hash.slice(1); return ['today','progress','me','workout'].includes(h) ? (h === 'workout' && !S.draft ? 'today' : h) : 'today'; };
+
+function greet() {
+  const h = new Date().getHours();
+  return h < 11 ? 'chào buổi sáng' : h < 14 ? 'trưa rồi nè' : h < 18 ? 'chiều vui nha' : 'tối an lành';
+}
+const dateLabel = d => `${DAYS[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}`;
+
+function jar() {
+  const k = today(), id = S.draft ? S.draft.plan : planFor(k), P = PLANS[id], day = getDay(k);
+  const done = sessionsOn(k).filter(s => s.plan === id);
+  let kick = 'hôm nay · ' + DAYS[new Date().getDay()], pills = [], act = '';
+  if (id === 'legs' || id === 'upper') {
+    if (S.draft) { kick = 'đang tập dở'; pills = [`${S.draft.ex.filter(e => e.sets.every(s => s.done)).length}/${S.draft.ex.length} bài`]; act = `<button class="btn lg block" data-act="resume">tập tiếp</button>`; }
+    else if (done.length) { kick = 'xong rồi, giỏi ghê'; const n = done.reduce((a, s) => a + s.ex.reduce((b, e) => b + e.reps.length, 0), 0); pills = [`${n} hiệp`, `${Math.max(1, Math.round((done[0].end - done[0].start) / 60000))} phút`]; act = `<button class="btn lg block soft" data-act="go-progress">xem tiến độ</button>`; }
+    else { pills = [`${P.min} phút`, `${P.ex.length} bài`]; act = `<button class="btn lg block" data-act="start">bắt đầu thôi</button>`; }
+  } else if (id === 'cardio') {
+    const m = day.cardio.reduce((a, c) => a + c.min, 0);
+    pills = m ? [`đã ${m} phút`] : [`${P.min} phút`, 'vùng 2: vẫn nói chuyện được'];
+    act = `<button class="btn lg block" data-act="cardio">${m ? 'ghi thêm' : 'ghi cardio'}</button>`;
+    if (m) kick = 'xong rồi, tim vui lắm';
+  } else {
+    const n = day.mob.length;
+    pills = [n >= MOB.length ? 'đã giãn cơ' : '10 phút giãn cơ', 'ngủ đủ là đang tập'];
+    act = `<button class="btn lg block" data-act="mob">${n >= MOB.length ? 'giãn lại lần nữa' : 'giãn cơ nhẹ'}</button>`;
+  }
+  return `<article class="jar a-${P.area}${wobble ? ' wobble' : ''}" aria-labelledby="jar-n">
+    <div class="lid" aria-hidden="true"></div><span class="blob" aria-hidden="true"></span>
+    <div class="jar-b"><p class="kick">${esc(kick)}</p><h2 id="jar-n">${esc(P.name)}</h2>
+    <div class="pills">${pills.map(p => `<span class="pill">${esc(p)}</span>`).join('')}</div>${act}
+    <div class="row"><button class="link" data-act="swap">đổi buổi khác</button></div></div></article>`;
+}
+
+function proteinCard() {
+  const k = today(), have = proteinOf(k), goal = proteinGoal(), left = Math.max(0, goal - have), day = getDay(k);
+  const hint = have >= goal ? 'đủ đạm rồi, cơ đang được nuôi đó' : have === 0 ? 'chia 3–4 bữa, mỗi bữa 20–40 g là cơ hấp thu tốt nhất' : left <= 25 ? `thêm ${left <= 12 ? '2 quả trứng' : 'một phần ức gà'} là vừa đẹp` : 'bữa tới thêm một món giàu đạm nha';
+  return `<section class="card a-protein" aria-labelledby="p-h">
+    <div class="card-h"><h2 id="p-h">đạm đủ chưa</h2><span class="tag num">${have >= goal ? 'đủ rồi' : `còn ${left} g`}</span></div>
+    <p class="big">${have}<small>/ ${goal} g</small></p>
+    <div class="bar" role="progressbar" aria-label="đạm hôm nay" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${have}"><i style="width:${Math.min(100, have / goal * 100)}%"></i></div>
+    <div class="chips" role="group" aria-label="thêm nhanh">${FOODS.map(([n, g], i) => `<button class="chip" data-act="food" data-i="${i}">${esc(n)} <b class="num">+${g}</b></button>`).join('')}</div>
+    <form class="add" data-form="protein"><label class="sr" for="p-in">số gram đạm khác</label><input id="p-in" type="number" inputmode="numeric" min="1" max="200" placeholder="g khác"><button class="btn quiet" type="submit">thêm</button></form>
+    ${day.protein.length ? `<div class="entries" aria-label="đã ghi hôm nay, chạm để xoá">${day.protein.map((e, i) => `<button class="entry num" data-act="unfood" data-i="${i}" aria-label="xoá ${esc(e.n)} ${e.g} g">${esc(e.n)} ${e.g} g</button>`).join('')}</div>` : ''}
+    <p class="meta">${esc(hint)}</p></section>`;
+}
+
+function sleepCard() {
+  const h = getDay(today()).sleep, t = S.profile.sleep;
+  const hint = h == null ? 'đêm qua ngủ mấy tiếng? bấm + để ghi' : h < 7 ? 'tối nay thử lên giường sớm 30 phút nha' : h <= 9 ? 'chuẩn rồi, cơ hồi phục nhiều nhất lúc ngủ đó' : 'ngủ bù cũng được, mai giữ giờ đều nha';
+  return `<section class="card a-sleep" aria-labelledby="s-h">
+    <div class="card-h"><h2 id="s-h">ngủ ngon</h2><span class="tag">đêm qua</span></div>
+    <div class="step xl" role="group" aria-label="giờ ngủ đêm qua"><button data-act="sleep" data-d="-0.25" aria-label="bớt 15 phút">−</button><output class="num" aria-live="polite">${h == null ? '<span class="meta">chưa ghi</span>' : hm(h)}</output><button data-act="sleep" data-d="0.25" aria-label="thêm 15 phút">+</button></div>
+    <div class="bar" aria-hidden="true"><i style="width:${h == null ? 0 : Math.min(100, h / t * 100)}%"></i></div>
+    <p class="meta">${esc(hint)} · mục tiêu ${hm(t)}</p></section>`;
+}
+
+function vToday() {
+  const d = new Date();
+  return `<header class="top"><div><p class="meta">${esc(greet())} · ${esc(dateLabel(d))}</p><h1>hôm nay</h1></div></header>
+  <div class="home stack">${jar()}${proteinCard()}${sleepCard()}</div>`;
+}
+
+function vWorkout() {
+  const W = S.draft, P = PLANS[W.plan];
+  const doneEx = W.ex.filter(e => e.sets.every(s => s.done)).length;
+  return `<header class="wk-top a-${P.area}"><button class="back" data-act="home" aria-label="về hôm nay, giữ buổi tập">‹</button><h1>${esc(P.name)}</h1><span class="tag num">${doneEx}/${W.ex.length} bài</span></header>
+  <div class="stack a-${P.area}">${W.ex.map((e, i) => {
+    const E = EX[e.k], sg = e.sg, all = e.sets.every(s => s.done), unit = E.unit || 'lần';
+    const sug = sg.first ? `lần đầu: ${E.w ? kgs(sg.w) + ' kg, ' : ''}${sg.r} ${unit} cho quen form` : sg.up ? `${kgs(sg.w)} kg × ${sg.r} ${unit}` : sg.top ? `đã đủ đỉnh, thử chậm 3 giây mỗi ${unit === 'giây' ? 'hiệp' : 'lần'}` : `${E.w || E.inc ? kgs(sg.w) + ' kg × ' : ''}${sg.r} ${unit}`;
+    return `<section class="card ex${all ? ' done' : ''}" aria-labelledby="ex${i}">
+      <div class="card-h"><h2 id="ex${i}">${esc(E.n)}</h2><span class="tag num">${E.sets} × ${E.lo}–${E.hi}</span></div>
+      <p class="cue">${esc(E.cue)}${E.per ? ' · ' + esc(E.per) : ''}</p>
+      <p class="sug"><span>gợi ý: ${esc(sug)}</span>${sg.up ? '<span class="up">lên tạ rồi đó 🍬</span>' : ''}</p>
+      ${E.w || E.inc ? `<div class="wrow"><span class="meta">tạ cho cả bài</span><div class="step" role="group" aria-label="mức tạ ${esc(E.n)}"><button data-act="w" data-i="${i}" data-d="-1" aria-label="giảm tạ">−</button><output class="num">${kgs(e.w)} kg</output><button data-act="w" data-i="${i}" data-d="1" aria-label="tăng tạ">+</button></div></div>` : ''}
+      <div class="sets">${e.sets.map((s, j) => `<div class="set${s.done ? ' on' : ''}"><span class="n">hiệp ${j + 1}</span>
+        <div class="step" role="group" aria-label="số ${unit} hiệp ${j + 1}"><button data-act="r" data-i="${i}" data-j="${j}" data-d="-1" aria-label="bớt">−</button><output class="num">${s.r}${unit === 'giây' ? 's' : ''}</output><button data-act="r" data-i="${i}" data-j="${j}" data-d="1" aria-label="thêm">+</button></div>
+        <button class="tick" data-act="tick" data-i="${i}" data-j="${j}" aria-pressed="${!!s.done}" aria-label="xong hiệp ${j + 1}">${CHECK}</button></div>`).join('')}</div>
+    </section>`; }).join('')}
+  <div class="finish"><button class="btn lg block" data-act="finish">xong buổi rồi</button></div>
+  <button class="link" data-act="discard" style="justify-self:center">bỏ buổi này</button></div>`;
+}
+
+function ringSvg(p) {
+  const R = 44, R2 = 47, C = 2 * Math.PI * R, C2 = 2 * Math.PI * R2, q = Math.max(0, Math.min(1, p));
+  return `<svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true"><circle class="t" cx="56" cy="56" r="${R}"/>
+    <circle class="f" cx="56" cy="56" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${q ? C * (1 - q) : C}" ${q ? '' : 'opacity="0"'}/>
+    <circle class="s" cx="56" cy="56" r="${R2}" stroke-dasharray="${C2}" stroke-dashoffset="${C2 * (1 - q * .9)}" ${q ? '' : 'opacity="0"'}/></svg>`;
+}
+
+function vProgress() {
+  const wk = weekKeys(), tk = today(), past = wk.filter(k => k <= tk);
+  const planned = wk.filter(k => ['legs','upper'].includes(planFor(k))).length;
+  const doneStr = wk.reduce((a, k) => a + sessionsOn(k).length, 0);
+  const cardioMin = wk.reduce((a, k) => a + getDay(k).cardio.reduce((b, c) => b + c.min, 0), 0);
+  const pDays = past.filter(k => proteinOf(k) >= proteinGoal()).length;
+  const sl = past.map(k => getDay(k).sleep).filter(h => h != null);
+  const avg = sl.length ? sl.reduce((a, b) => a + b, 0) / sl.length : null;
+  const rings = [
+    ['legs', doneStr, Math.max(planned, 1), `${doneStr}`, `/ ${planned} buổi`, 'buổi tập'],
+    ['cardio', cardioMin, CARDIO_WEEK, `${cardioMin}`, `/ ${CARDIO_WEEK} phút`, 'cardio'],
+    ['protein', pDays, Math.max(past.length, 1), `${pDays}`, `/ ${past.length} ngày`, 'ngày đủ đạm'],
+    ['sleep', avg || 0, S.profile.sleep, hm(avg), `/ ${hm(S.profile.sleep)}`, 'ngủ trung bình']
+  ];
+  const dots = wk.map(k => {
+    const d = parseKey(k), ss = sessionsOn(k), day = getDay(k);
+    const area = ss.length ? PLANS[ss[0].plan].area : day.cardio.length ? 'cardio' : day.mob.length >= MOB.length ? 'sleep' : '';
+    return `<div class="wd"><span>${SHORT[d.getDay()]}</span><span class="dot${area ? ' on a-' + area : ''}${k === tk ? ' today' : ''}" role="img" aria-label="${esc(DAYS[d.getDay()])}: ${area ? 'đã tập' : 'chưa'}"></span></div>`;
+  }).join('');
+  const lifts = Object.keys(EX).map(k => {
+    const logs = Object.values(S.sessions).flatMap(s => (s.ex || []).filter(e => e.k === k && e.reps.length).map(e => ({end:s.end, w:e.w, r:Math.max(...e.reps)})));
+    if (!logs.length) return '';
+    logs.sort((a, b) => a.end - b.end);
+    const first = logs[0], last = logs[logs.length - 1], E = EX[k], unit = E.unit || 'lần';
+    const delta = E.w || E.inc ? last.w - first.w : last.r - first.r;
+    return `<li><span>${esc(E.n)}<br><span class="meta num">${E.w || E.inc ? kgs(last.w) + ' kg × ' : ''}${last.r} ${unit}</span></span><span class="r num ${delta > 0 ? '' : 'muted'}">${delta > 0 ? '+' + (E.w || E.inc ? kgs(delta) + ' kg' : delta + ' ' + unit) : 'giữ nhịp'}</span></li>`;
+  }).join('');
+  const recent = Object.values(S.sessions).sort((a, b) => b.end - a.end).slice(0, 5).map(s =>
+    `<li><span>${esc(PLANS[s.plan].name)}<br><span class="meta">${esc(dateLabel(parseKey(s.date)))}</span></span><span class="r meta num">${s.ex.reduce((a, e) => a + e.reps.length, 0)} hiệp</span></li>`).join('');
+  const a = parseKey(wk[0]), b = parseKey(wk[6]);
+  return `<header class="top"><div><p class="meta num">tuần này · ${a.getDate()}/${a.getMonth()+1} – ${b.getDate()}/${b.getMonth()+1}</p><h1>tiến độ</h1></div></header>
+  <div class="prog stack"><div class="stack">
+    <section class="card" aria-label="7 ngày"><div class="week">${dots}</div></section>
+    <section class="card"><div class="rings">${rings.map(([ar, v, g, big, sub, lab]) => `<div class="ring a-${ar}"><div class="ring-v" role="img" aria-label="${esc(lab)}: ${esc(big)} ${esc(sub)}">${ringSvg(v / g)}<div class="ring-l"><b>${esc(big)}</b><span>${esc(sub)}</span></div></div><p>${esc(lab)}</p></div>`).join('')}</div>
+    <p class="meta">mục tiêu: 150 phút vận động vừa mỗi tuần (WHO), đạm ${PROTEIN_PER_KG} g/kg, ngủ 7–9 giờ.</p></section></div>
+    <div class="stack">
+    <section class="card a-upper"><div class="card-h"><h2>lên tạ</h2></div>${lifts ? `<ul class="list">${lifts}</ul>` : '<p class="muted">xong buổi đầu tiên là thấy ngay ở đây.</p>'}</section>
+    <section class="card"><div class="card-h"><h2>gần đây</h2></div>${recent ? `<ul class="list">${recent}</ul>` : '<p class="muted">chưa có buổi nào, hôm nay bắt đầu nha.</p>'}</section>
+  </div></div>`;
+}
+
+function vMe() {
+  const p = S.profile, opts = id => Object.entries(PLANS).map(([k, P]) => `<option value="${k}"${k === id ? ' selected' : ''}>${esc(P.name)}</option>`).join('');
+  return `<header class="top"><div><p class="meta">cài một lần là xong</p><h1>tôi</h1></div></header>
+  <div class="stack">
+  <section class="card a-protein"><div class="card-h"><h2>cân nặng</h2></div>
+    <div class="step xl" role="group" aria-label="cân nặng"><button data-act="kg" data-d="-1" aria-label="giảm 1 kg">−</button><output class="num">${p.kg} kg</output><button data-act="kg" data-d="1" aria-label="tăng 1 kg">+</button></div>
+    <p class="meta">mục tiêu đạm: <b class="num">${proteinGoal()} g/ngày</b> (${PROTEIN_PER_KG} g mỗi kg, mức giúp giữ và tăng cơ khi tập tạ).</p></section>
+  <section class="card a-sleep"><div class="card-h"><h2>mục tiêu ngủ</h2></div>
+    <div class="step xl" role="group" aria-label="mục tiêu ngủ"><button data-act="st" data-d="-0.5" aria-label="bớt 30 phút">−</button><output class="num">${hm(p.sleep)}</output><button data-act="st" data-d="0.5" aria-label="thêm 30 phút">+</button></div>
+    <p class="meta">người lớn cần 7–9 giờ mỗi đêm.</p></section>
+  <section class="card a-legs"><div class="card-h"><h2>lịch tuần</h2></div>
+    <div class="dl">${[1,2,3,4,5,6,0].map(i => `<div class="field"><label for="pl${i}">${DAYS[i]}</label><select id="pl${i}" data-plan="${i}">${opts(p.plan[i])}</select></div>`).join('')}</div>
+    <p class="meta">mỗi nhóm cơ 2 lần/tuần là tăng cơ tốt nhất; giữa hai buổi chân nên cách 48 giờ.</p></section>
+  <section class="card"><div class="card-h"><h2>dữ liệu</h2></div>
+    <div id="sync-slot"></div>
+    <div class="chips"><button class="btn quiet" data-act="copy">sao chép dữ liệu</button><button class="btn quiet" data-act="wipe">xoá hết</button></div>
+    <p class="meta">gợi ý trong app để tham khảo, không thay lời khuyên của bác sĩ.</p></section>
+  </div>`;
+}
+
+/* ---------- render ---------- */
+function render() {
+  const v = view(), app = $('#app');
+  document.body.classList.toggle('wk', v === 'workout');
+  app.innerHTML = v === 'workout' ? vWorkout() : v === 'progress' ? vProgress() : v === 'me' ? vMe() : vToday();
+  const slot = $('#sync-slot'); if (slot) slot.replaceWith(syncEl());
+  document.querySelectorAll('nav a').forEach(a => a.dataset.tab === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  wobble = false;
+}
+
+/* ---------- sheets ---------- */
+const sheet = $('#sheet');
+function openSheet(html) { $('#sheet-b').innerHTML = html; sheet.showModal(); }
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+let pick = {type:'bơi', min:30};
+function cardioSheet() {
+  openSheet(`<h2>ghi cardio</h2><p class="meta">vùng 2: thở hơi nhanh nhưng vẫn nói chuyện được. đây là vùng đốt mỡ và nuôi tim bền nhất.</p>
+    <div class="chips a-cardio" role="group" aria-label="loại">${CARDIO.map(c => `<button class="chip" data-act="ctype" data-v="${esc(c)}" aria-pressed="${c === pick.type}">${esc(c)}</button>`).join('')}</div>
+    <div class="chips a-cardio" role="group" aria-label="số phút">${[15,20,30,45,60].map(m => `<button class="chip num" data-act="cmin" data-v="${m}" aria-pressed="${m === pick.min}">${m} phút</button>`).join('')}</div>
+    <div class="a-cardio"><button class="btn lg block" data-act="csave">lưu ${pick.min} phút ${esc(pick.type)}</button></div>`);
+}
+function mobSheet() {
+  const day = getDay(today());
+  openSheet(`<h2>giãn cơ nhẹ</h2><p class="meta">chạm từng động tác khi làm xong. chậm thôi, không cần gắng.</p>
+    <div class="opts a-sleep">${MOB.map(([n, t], i) => `<button class="opt" data-act="mobtick" data-i="${i}" aria-pressed="${day.mob.includes(i)}"><i></i><span>${esc(n)}<br><small>${esc(t)}</small></span></button>`).join('')}</div>
+    <button class="btn lg block quiet" data-act="close">xong</button>`);
+}
+function swapSheet() {
+  const cur = planFor(today());
+  openSheet(`<h2>hôm nay tập gì</h2><p class="meta">chỉ đổi riêng hôm nay. lịch tuần sửa ở tab tôi.</p>
+    <div class="opts">${Object.entries(PLANS).map(([k, P]) => `<button class="opt a-${P.area}" data-act="swapto" data-v="${k}" aria-pressed="${k === cur}"><i></i><span>${esc(P.name)}<br><small>${P.min} phút${P.ex ? ` · ${P.ex.length} bài` : ''}</small></span></button>`).join('')}</div>`);
+}
+function confirmSheet(title, body, act, label) {
+  openSheet(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="chips"><button class="btn quiet" data-act="close">thôi</button><button class="btn" data-act="${act}">${esc(label)}</button></div>`);
+}
+
+/* ---------- workout ---------- */
+function startWorkout(id) {
+  S.draft = {plan:id, date:today(), start:Date.now(), ex:PLANS[id].ex.map(k => {
+    const sg = suggest(k), E = EX[k];
+    return {k, w:sg.w, sg, sets:Array.from({length:E.sets}, () => ({r:sg.r, done:false}))};
+  })};
+  persist(); location.hash = 'workout'; render(); scrollTo(0, 0);
+}
+function finishWorkout() {
+  const W = S.draft; stopRest();
+  const ex = W.ex.map(e => ({k:e.k, w:e.w, reps:e.sets.filter(s => s.done).map(s => s.r)})).filter(e => e.reps.length);
+  S.draft = null;
+  if (!ex.length) { persist(); location.hash = 'today'; render(); toast('chưa có hiệp nào, để hôm khác nha', 'sleep'); return; }
+  const ups = ex.filter(e => (EX[e.k].w || EX[e.k].inc) && bestW(e.k) >= 0 && e.w > bestW(e.k));
+  const id = String(Date.now());
+  S.sessions[id] = {k:'s-' + id, plan:W.plan, date:W.date, start:W.start, end:Date.now(), ex, u:0};
+  wobble = true; location.hash = 'today'; commit('s-' + id); scrollTo(0, 0);
+  toast(ups.length ? `lên tạ rồi đó 🍬 ${ups.map(e => EX[e.k].n).join(', ')}` : 'xong buổi rồi, giỏi ghê', PLANS[W.plan].area);
+}
+
+/* ---------- rest timer ---------- */
+let rt = 0;
+function startRest(sec) {
+  rest = Date.now() + sec * 1000; $('#rest').hidden = false; tickRest();
+  clearInterval(rt); rt = setInterval(tickRest, 250);
+}
+function tickRest() {
+  const left = Math.max(0, Math.ceil((rest - Date.now()) / 1000));
+  $('#rest-t').textContent = `${Math.floor(left / 60)}:${pad(left % 60)}`;
+  if (!left) { stopRest(); toast('hết giờ nghỉ, vào hiệp tiếp thôi', 'cardio'); }
+}
+function stopRest() { clearInterval(rt); rest = null; $('#rest').hidden = true; }
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, i = +b.dataset.i, d = +b.dataset.d, k = today();
+  const W = S.draft;
+  switch (a) {
+    case 'start': startWorkout(planFor(k)); break;
+    case 'resume': location.hash = 'workout'; break;
+    case 'home': location.hash = 'today'; break;
+    case 'go-progress': location.hash = 'progress'; break;
+    case 'swap': swapSheet(); break;
+    case 'swapto': { const day = touchDay(k); day.swap = b.dataset.v === S.profile.plan[new Date().getDay()] ? null : b.dataset.v; sheet.close(); commit('d-' + k); break; }
+    case 'cardio': pick = {type:'bơi', min:30}; cardioSheet(); break;
+    case 'ctype': pick.type = b.dataset.v; cardioSheet(); break;
+    case 'cmin': pick.min = +b.dataset.v; cardioSheet(); break;
+    case 'csave': touchDay(k).cardio.push({t:pick.type, min:pick.min}); sheet.close(); commit('d-' + k); toast(`+${pick.min} phút ${pick.type}, tim cảm ơn nè`, 'cardio'); break;
+    case 'mob': mobSheet(); break;
+    case 'mobtick': { const day = touchDay(k), at = day.mob.indexOf(i); at < 0 ? day.mob.push(i) : day.mob.splice(at, 1); commit('d-' + k); mobSheet(); if (day.mob.length === MOB.length) toast('giãn xong rồi, người nhẹ tênh', 'sleep'); break; }
+    case 'close': sheet.close(); break;
+    case 'food': { const [n, g] = FOODS[i], before = proteinOf(k); touchDay(k).protein.push({n, g}); commit('d-' + k); if (before < proteinGoal() && proteinOf(k) >= proteinGoal()) toast('đủ đạm hôm nay rồi nha', 'protein'); break; }
+    case 'unfood': touchDay(k).protein.splice(i, 1); commit('d-' + k); break;
+    case 'sleep': { const day = touchDay(k); day.sleep = day.sleep == null ? 7.5 : Math.max(0, Math.min(14, day.sleep + d)); commit('d-' + k); break; }
+    case 'kg': S.profile.kg = Math.max(30, Math.min(200, S.profile.kg + d)); commit('profile'); break;
+    case 'st': S.profile.sleep = Math.max(6, Math.min(10, S.profile.sleep + d)); commit('profile'); break;
+    case 'w': { const e2 = W.ex[i], E = EX[e2.k], st = E.inc || 1; e2.w = Math.max(0, +(e2.w + d * st).toFixed(1)); persist(); render(); break; }
+    case 'r': { const s = W.ex[i].sets[+b.dataset.j], E = EX[W.ex[i].k], st = E.unit === 'giây' ? 5 : 1; s.r = Math.max(1, s.r + d * st); persist(); render(); break; }
+    case 'tick': {
+      const s = W.ex[i].sets[+b.dataset.j]; s.done = !s.done; persist(); render();
+      const last = W.ex.every(x => x.sets.every(y => y.done));
+      if (s.done && !last) startRest(EX[W.ex[i].k].rest); else stopRest();
+      if (last) toast('xong hết rồi, bấm lưu buổi nha', PLANS[W.plan].area);
+      break;
+    }
+    case 'rest-skip': stopRest(); break;
+    case 'finish': finishWorkout(); break;
+    case 'discard': confirmSheet('bỏ buổi này?', 'các hiệp vừa ghi sẽ không được lưu.', 'discard-yes', 'bỏ'); break;
+    case 'discard-yes': sheet.close(); stopRest(); S.draft = null; persist(); location.hash = 'today'; break;
+    case 'copy': { const txt = JSON.stringify({profile:S.profile, days:S.days, sessions:S.sessions}, null, 1);
+      navigator.clipboard?.writeText(txt).then(() => toast('đã sao chép, dán vào đâu cũng được', 'upper'), () => toast('trình duyệt chặn sao chép rồi', 'sleep')); break; }
+    case 'wipe': confirmSheet('xoá hết dữ liệu?', 'mọi buổi tập, bữa ăn và giờ ngủ sẽ mất, ở cả máy này và tài khoản. không hoàn tác được.', 'wipe-yes', 'xoá hết'); break;
+    case 'wipe-yes': {
+      sheet.close();
+      const ids = ['profile', ...Object.keys(S.days).map(x => 'd-' + x), ...Object.keys(S.sessions).map(x => 's-' + x)];
+      S = {profile:blankProfile(), days:{}, sessions:{}, draft:null, dirty:[]};
+      ids.forEach(id => dirty.add(id)); persist(); render(); flushSoon(); toast('sạch bong rồi, bắt đầu lại nha', 'sleep'); break;
+    }
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.dataset.form !== 'protein') return;
+  e.preventDefault();
+  const g = Math.round(+$('#p-in').value); if (!(g > 0 && g <= 200)) return;
+  const k = today(), before = proteinOf(k);
+  touchDay(k).protein.push({n:'khác', g}); commit('d-' + k);
+  if (before < proteinGoal() && proteinOf(k) >= proteinGoal()) toast('đủ đạm hôm nay rồi nha', 'protein');
+});
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-plan]'); if (!s) return;
+  S.profile.plan[+s.dataset.plan] = s.value; commit('profile');
+});
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('claude:export', e => e.detail?.setRows?.('#app', Object.values(S.sessions).map(s => ({ngày:s.date, buổi:PLANS[s.plan].name, bài:s.ex.map(x => `${EX[x.k].n} ${kgs(x.w)} kg × ${x.reps.join('/')}`).join('; ')}))));
+
+/* ---------- boot ---------- */
+const hot = window.claude && window.claude.hot;
+function start(d) {
+  if (!S.draft && d && d.draft) S.draft = d.draft;
+  if (S.draft && S.draft.date !== today() && !S.draft.ex.some(e => e.sets.some(s => s.done))) S.draft = null;
+  render(); connect();
+}
+hot?.snapshot?.(() => ({draft:S.draft}));
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
