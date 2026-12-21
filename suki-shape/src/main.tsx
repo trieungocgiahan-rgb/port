@@ -10,7 +10,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
 );
 
 // Offline support. Registration is skipped where service workers are not allowed (sandboxed previews).
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && window.self === window.top) {
   import('virtual:pwa-register')
     .then(({ registerSW }) => registerSW({ immediate: true }))
     .catch(() => {});

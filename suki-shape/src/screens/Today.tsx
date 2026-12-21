@@ -95,9 +95,9 @@ function TodayJar({ data, todayISO, week, day, go }: { data: AppData; todayISO: 
   );
 
   const start = async () => {
-    if (active) return go(`tap/${active.id}`);
+    if (active) return go(`tap-${active.id}`);
     const id = await startSession(todayISO, type, week, settings, light);
-    go(`tap/${id}`);
+    go(`tap-${id}`);
   };
 
   const logCardio = async (kind: string, minutes: number) => {

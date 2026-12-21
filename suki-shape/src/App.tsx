@@ -32,6 +32,8 @@ function Shell() {
   const todayISO = useToday();
   const [route, go] = useHashRoute();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [noStorage, setNoStorage] = useState(false);
+  useEffect(() => { db.open().catch(() => setNoStorage(true)); }, []);
 
   const theme = data?.settings.theme ?? 'auto';
   useEffect(() => {
@@ -50,18 +52,29 @@ function Shell() {
     return () => mq.removeEventListener('change', apply);
   }, [theme]);
 
+  if (noStorage) {
+    return (
+      <main className="mx-auto max-w-md min-h-dvh px-5 grid content-center">
+        <div className="card grid gap-2" role="alert">
+          <h1 className="t-title">Trình duyệt đang chặn lưu dữ liệu</h1>
+          <p>Suki Shape lưu mọi thứ ngay trên máy. Hãy tắt chế độ ẩn danh, hoặc mở app bằng Safari/Chrome thường.</p>
+        </div>
+      </main>
+    );
+  }
   if (data === undefined) return <div className="min-h-dvh" aria-busy="true" />;
   if (data === null) return <Setup todayISO={todayISO} />;
 
-  const [screen, param] = route.split('/');
-  const inWorkout = screen === 'tap';
+  const m = /^tap-(\d+)$/.exec(route);
+  const inWorkout = !!m;
+  const screen = route;
   const tab = TABS.some((t) => t.id === screen) ? screen : 'hom-nay';
 
   return (
     <>
       <main className={`mx-auto w-full max-w-xl ${inWorkout ? "" : "md:max-w-4xl"} px-4 pt-[calc(16px+env(safe-area-inset-top))] ${inWorkout ? 'pb-8' : 'pb-[calc(96px+env(safe-area-inset-bottom))]'}`}>
         {inWorkout ? (
-          <Workout data={data} id={Number(param)} go={go} />
+          <Workout data={data} id={Number(m?.[1])} go={go} />
         ) : tab === 'lich' ? (
           <Calendar data={data} todayISO={todayISO} />
         ) : tab === 'tien-do' ? (

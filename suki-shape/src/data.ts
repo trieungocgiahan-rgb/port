@@ -47,5 +47,5 @@ export function useHashRoute(): [string, (r: string) => void] {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return [r, (next: string) => { window.location.hash = `/${next}`; }];
+  return [r, (next: string) => { window.location.hash = next; }];
 }

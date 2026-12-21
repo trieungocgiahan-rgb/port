@@ -201,9 +201,18 @@ export function SettingsSheet({ open, onClose, settings }: { open: boolean; onCl
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
-  const doImport = async (f?: File) => {
+  const [pending, setPending] = useState<File | null>(null);
+  const doCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(await exportBackup(false)));
+      toast({ text: 'Đã sao chép. Dán vào Ghi chú để giữ.', area: 'cardio' });
+    } catch {
+      toast({ text: 'Trình duyệt chặn sao chép', area: 'rest' });
+    }
+  };
+  const doImport = async (f?: File | null) => {
+    setPending(null);
     if (!f) return;
-    if (!window.confirm('Nhập file sẽ thay dữ liệu hiện tại bằng dữ liệu trong file. Tiếp tục?')) return;
     try {
       await importBackup(JSON.parse(await f.text()));
       toast({ text: 'Đã nhập bản sao lưu', area: 'cardio' });
@@ -267,9 +276,19 @@ export function SettingsSheet({ open, onClose, settings }: { open: boolean; onCl
         <div className="a-cardio"><Switch checked={photos} onChange={setPhotos} label="Kèm ảnh tiến độ" hint="File sẽ nặng hơn" /></div>
         <div className="flex gap-2 flex-wrap">
           <button type="button" className="btn a-cardio" onClick={doExport}>Xuất file JSON</button>
+          <button type="button" className="btn btn-quiet" onClick={doCopy}>Sao chép</button>
           <button type="button" className="btn btn-quiet" onClick={() => fileRef.current?.click()}>Nhập từ file</button>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => doImport(e.target.files?.[0])} />
+          <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { setPending(e.target.files?.[0] ?? null); e.target.value = ''; }} />
         </div>
+        {pending && (
+          <div className="grid gap-2" role="alert">
+            <p className="label">Nhập "{pending.name}" sẽ thay dữ liệu hiện tại. Chắc chưa?</p>
+            <div className="flex gap-2">
+              <button type="button" className="btn a-legs" onClick={() => doImport(pending)}>Thay dữ liệu</button>
+              <button type="button" className="btn btn-quiet" onClick={() => setPending(null)}>Thôi</button>
+            </div>
+          </div>
+        )}
       </div>
       <p className="meta">Suki Shape · chạy offline, không cần tài khoản.</p>
     </Sheet>
