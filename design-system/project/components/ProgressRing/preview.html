@@ -1,0 +1,36 @@
+<!-- @dsCard group="Progress" height=230 subtitle="Thick round-capped candy rings, always with the number" -->
+<div class="cj-screen" style="padding:24px;display:flex;flex-wrap:wrap;gap:28px" id="rings"></div>
+<script>
+  const data = [
+    { area: 'protein', value: 92, goal: 110, show: '92', unit: '/ 110 g', label: 'đạm hôm nay' },
+    { area: 'sleep', value: 7.2, goal: 8, show: '7h12', unit: '/ 8h', label: 'giấc ngủ' },
+    { area: 'cardio', value: 3, goal: 4, show: '3', unit: '/ 4 buổi', label: 'cardio tuần này' },
+    { area: 'legs', value: 4, goal: 4, show: '4', unit: '/ 4 buổi', label: 'chân tuần này' },
+    { area: 'upper', value: 1, goal: 3, show: '1', unit: '/ 3 buổi', label: 'thân trên tuần này' }
+  ];
+  const R = 50, R2 = 53, C = 2 * Math.PI * R, C2 = 2 * Math.PI * R2;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wrap = document.getElementById('rings');
+  data.forEach(d => {
+    const p = Math.min(d.value / d.goal, 1);
+    const el = document.createElement('div');
+    el.className = 'cj-area-' + d.area;
+    el.style.cssText = 'display:grid;justify-items:center;gap:8px';
+    el.innerHTML =
+      '<div class="cj-ring" role="img" aria-label="' + d.label + ': ' + d.show + ' ' + d.unit + '">' +
+        '<svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true">' +
+          '<circle class="cj-ring-track" cx="64" cy="64" r="' + R + '"/>' +
+          '<circle class="cj-ring-fill" cx="64" cy="64" r="' + R + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/>' +
+          '<circle class="cj-ring-sheen" cx="64" cy="64" r="' + R2 + '" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + C2 + '"/>' +
+        '</svg>' +
+        '<div class="cj-ring-label"><span class="cj-ring-value">' + d.show + '</span><span class="cj-ring-unit">' + d.unit + '</span></div>' +
+      '</div>' +
+      '<span class="cj-muted" style="font-size:14px;font-weight:500">' + d.label + '</span>';
+    wrap.appendChild(el);
+    const set = () => {
+      el.querySelector('.cj-ring-fill').setAttribute('stroke-dashoffset', C * (1 - p));
+      el.querySelector('.cj-ring-sheen').setAttribute('stroke-dashoffset', C2 * (1 - p * 0.92));
+    };
+    reduce ? set() : requestAnimationFrame(() => requestAnimationFrame(set));
+  });
+</script>

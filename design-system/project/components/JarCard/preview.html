@@ -1,0 +1,37 @@
+<!-- @dsCard group="Cards" height=420 subtitle="Today's workout: the big candy jar card" -->
+<div class="cj-screen" style="padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+  <article class="cj-jar cj-area-legs" style="max-width:360px" aria-labelledby="j1">
+    <div class="cj-jar-lid" aria-hidden="true"></div>
+    <span class="cj-jar-blob" style="width:120px;height:120px;right:-44px;top:28px" aria-hidden="true"></span>
+    <div class="cj-jar-body">
+      <p class="cj-jar-kicker">hôm nay · thứ hai</p>
+      <h2 class="cj-jar-name" id="j1">chân căng</h2>
+      <div class="cj-jar-meta">
+        <span class="cj-jar-pill">45 phút</span>
+        <span class="cj-jar-pill">6 bài</span>
+        <span class="cj-jar-pill">tạ vừa</span>
+      </div>
+      <button class="cj-btn cj-btn--lg cj-btn--block">bắt đầu thôi</button>
+    </div>
+  </article>
+  <article class="cj-jar cj-area-upper" style="max-width:360px" aria-labelledby="j2" id="jar2">
+    <div class="cj-jar-lid" aria-hidden="true"></div>
+    <span class="cj-jar-blob" style="width:96px;height:160px;right:-24px;top:24px" aria-hidden="true"></span>
+    <div class="cj-jar-body">
+      <p class="cj-jar-kicker">hôm nay · thứ tư</p>
+      <h2 class="cj-jar-name" id="j2">lưng thẳng vai xinh</h2>
+      <div class="cj-jar-meta">
+        <span class="cj-jar-pill">40 phút</span>
+        <span class="cj-jar-pill">5 bài</span>
+      </div>
+      <button class="cj-btn cj-btn--lg cj-btn--block" id="done">xong buổi rồi</button>
+    </div>
+  </article>
+</div>
+<script>
+  const jar = document.getElementById('jar2');
+  document.getElementById('done').addEventListener('click', e => {
+    jar.classList.remove('cj-wobble'); void jar.offsetWidth; jar.classList.add('cj-wobble');
+    e.currentTarget.textContent = 'giỏi ghê, xong rồi đó';
+  });
+</script>

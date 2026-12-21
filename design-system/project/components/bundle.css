@@ -1,0 +1,260 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fredoka:wght@600&family=Nunito:wght@800&display=swap");
+
+/* candy jar — component styles. Every value comes from tokens.css. */
+
+/* ---------- areas: one candy per area ---------- */
+.cj-area-legs    { --area: var(--pink);   --area-pop: var(--pink-pop);   --area-btn: var(--pink-pop);   --area-on-btn: var(--on-pop);  --area-shadow: var(--shadow-pink); }
+.cj-area-upper   { --area: var(--lilac);  --area-pop: var(--lilac-pop);  --area-btn: var(--lilac-deep); --area-on-btn: var(--on-deep); --area-shadow: var(--shadow-lilac); }
+.cj-area-cardio  { --area: var(--mint);   --area-pop: var(--mint-pop);   --area-btn: var(--mint-pop);   --area-on-btn: var(--on-pop);  --area-shadow: var(--shadow-mint); }
+.cj-area-protein { --area: var(--coral);  --area-pop: var(--coral-pop);  --area-btn: var(--coral-pop);  --area-on-btn: var(--on-pop);  --area-shadow: var(--shadow-coral); }
+.cj-area-sleep   { --area: var(--butter); --area-pop: var(--butter-pop); --area-btn: var(--butter-pop); --area-on-btn: var(--on-pop);  --area-shadow: var(--shadow-butter); }
+
+/* ---------- base ---------- */
+.cj-screen {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+}
+.cj-lower { text-transform: lowercase; }
+.cj-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: lowercase;
+  margin: 0;
+}
+.cj-muted { color: var(--ink-muted); }
+
+/* the gummy sheen: a soft white highlight across the top half */
+.cj-sheen {
+  background-image: linear-gradient(180deg, var(--sheen) 0%, rgba(255, 255, 255, 0) 55%);
+}
+
+/* ---------- Button ---------- */
+.cj-btn {
+  appearance: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background-color: var(--area-btn, var(--pink-pop));
+  background-image: linear-gradient(180deg, var(--sheen) 0%, rgba(255, 255, 255, 0) 55%);
+  color: var(--area-on-btn, var(--on-pop));
+  box-shadow: var(--area-shadow, var(--shadow-pink));
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-tap) var(--ease-spring);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.cj-btn:active { transform: scale(0.96); }
+.cj-btn:focus-visible, .cj-chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.cj-btn--soft {
+  background-color: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.cj-btn--quiet {
+  background-color: var(--card-soft);
+  background-image: none;
+  color: var(--ink);
+  box-shadow: none;
+}
+.cj-btn--block { display: flex; width: 100%; }
+.cj-btn--lg { min-height: 56px; padding: 16px var(--space-6); font-size: 18px; }
+.cj-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+/* ---------- Chip (a little gummy) ---------- */
+.cj-chip {
+  appearance: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--card-soft);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-tap) var(--ease-spring);
+}
+.cj-chip:active { transform: scale(0.96); }
+.cj-chip[aria-pressed="true"], .cj-chip.is-on {
+  background-color: var(--area, var(--pink));
+  background-image: linear-gradient(180deg, var(--sheen) 0%, rgba(255, 255, 255, 0) 60%);
+  color: var(--on-candy);
+  box-shadow: inset 0 0 0 2px var(--area-pop, var(--pink-pop));
+}
+.cj-chip-dot {
+  width: 10px; height: 10px; border-radius: var(--radius-pill);
+  background: var(--area-pop, var(--pink-pop));
+}
+
+/* ---------- Card ---------- */
+.cj-card {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+}
+.cj-card--soft { background: var(--card-soft); box-shadow: none; }
+
+/* ---------- Jar card: today's workout ---------- */
+.cj-jar {
+  position: relative;
+  display: block;
+  width: 100%;
+  color: var(--on-candy);
+  border-radius: var(--radius-lid) var(--radius-lid) var(--radius-card) var(--radius-card);
+  background: var(--area);
+  box-shadow: var(--area-shadow);
+  overflow: hidden;
+  isolation: isolate;
+}
+.cj-jar-lid {
+  height: 28px;
+  margin: 0 var(--space-4);
+  border-radius: 0 0 var(--radius-tile) var(--radius-tile);
+  background-color: var(--area-pop);
+  background-image:
+    linear-gradient(180deg, var(--sheen) 0%, rgba(255, 255, 255, 0) 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0 14px, rgba(255, 255, 255, 0.28) 14px 18px);
+}
+.cj-jar-body { position: relative; padding: var(--space-5) var(--space-6) var(--space-6); z-index: 1; }
+.cj-jar-kicker { font-size: 14px; line-height: 20px; font-weight: 700; margin: 0 0 var(--space-2); }
+.cj-jar-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 48px;
+  letter-spacing: -0.5px;
+  text-transform: lowercase;
+  margin: 0 0 var(--space-4);
+  max-width: 12ch;
+}
+.cj-jar-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+.cj-jar-pill {
+  display: inline-flex; align-items: center;
+  min-height: 32px; padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--on-candy);
+  font-size: 14px; line-height: 20px; font-weight: 700;
+}
+.cj-jar-blob {
+  position: absolute; z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--area-pop);
+  opacity: 0.35;
+}
+
+/* ---------- Progress ring ---------- */
+.cj-ring { position: relative; display: inline-grid; place-items: center; }
+.cj-ring svg { display: block; transform: rotate(-90deg); }
+.cj-ring-track { fill: none; stroke: var(--area, var(--pink)); stroke-width: var(--ring-stroke); opacity: 0.55; }
+.cj-ring-fill {
+  fill: none;
+  stroke: var(--area-pop, var(--pink-pop));
+  stroke-width: var(--ring-stroke);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--dur-fill) var(--ease-spring);
+}
+.cj-ring-sheen {
+  fill: none;
+  stroke: var(--sheen);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--dur-fill) var(--ease-spring);
+}
+.cj-ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.cj-ring-value { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 28px; color: var(--ink); }
+.cj-ring-unit { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+
+/* ---------- Progress bar ---------- */
+.cj-bar {
+  position: relative;
+  height: var(--bar-height);
+  border-radius: var(--radius-pill);
+  background: var(--card-soft);
+  overflow: hidden;
+}
+.cj-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--area-pop, var(--pink-pop));
+  background-image: linear-gradient(180deg, var(--sheen) 0%, rgba(255, 255, 255, 0) 60%);
+  transition: width var(--dur-fill) var(--ease-spring);
+}
+
+/* ---------- Stat card ---------- */
+.cj-stat { display: grid; gap: var(--space-3); }
+.cj-stat-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.cj-stat-title { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 28px; text-transform: lowercase; margin: 0; }
+.cj-stat-num { font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: 44px; margin: 0; }
+.cj-stat-num small { font-family: var(--font-sans); font-size: 16px; font-weight: 500; color: var(--ink-muted); margin-left: var(--space-1); }
+.cj-stat-tag {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px;
+  border-radius: var(--radius-pill); background: var(--area); color: var(--on-candy);
+  font-size: 14px; line-height: 20px; font-weight: 700;
+}
+
+/* ---------- Win toast ---------- */
+.cj-toast {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  font-weight: 700;
+}
+.cj-toast-gem {
+  flex: none; width: 36px; height: 36px; border-radius: var(--radius-pill);
+  background-color: var(--area-pop, var(--pink-pop));
+  background-image: linear-gradient(180deg, var(--sheen) 0%, rgba(255, 255, 255, 0) 60%);
+}
+
+/* ---------- Blob decoration ---------- */
+.cj-blob { display: block; }
+.cj-blob path, .cj-blob circle, .cj-blob rect { fill: var(--area-pop, var(--pink-pop)); }
+.cj-blob .cj-blob-soft { fill: var(--area, var(--pink)); }
+.cj-blob .cj-blob-shine { fill: var(--sheen); }
+
+/* ---------- motion ---------- */
+@keyframes cj-wobble {
+  0%   { transform: scale(1, 1); }
+  25%  { transform: scale(1.06, 0.94); }
+  45%  { transform: scale(0.96, 1.04); }
+  65%  { transform: scale(1.02, 0.98); }
+  85%  { transform: scale(0.995, 1.005); }
+  100% { transform: scale(1, 1); }
+}
+.cj-wobble { animation: cj-wobble var(--dur-wobble) var(--ease-spring) 1; }
+@keyframes cj-pop-in {
+  from { transform: translateY(8px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+.cj-pop-in { animation: cj-pop-in 320ms var(--ease-spring) 1 both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cj-btn, .cj-chip, .cj-ring-fill, .cj-ring-sheen, .cj-bar-fill { transition: none; }
+  .cj-btn:active, .cj-chip:active { transform: none; }
+  .cj-wobble, .cj-pop-in { animation: none; }
+}

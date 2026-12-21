@@ -1,0 +1,20 @@
+<!-- @dsCard group="Actions" height=150 subtitle="Gummy filter chips; tap to toggle" -->
+<div class="cj-screen" style="padding:24px;display:grid;gap:16px">
+  <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="lọc theo vùng">
+    <button class="cj-chip cj-area-legs" aria-pressed="true"><span class="cj-chip-dot"></span>chân</button>
+    <button class="cj-chip cj-area-upper" aria-pressed="false"><span class="cj-chip-dot"></span>thân trên</button>
+    <button class="cj-chip cj-area-cardio" aria-pressed="true"><span class="cj-chip-dot"></span>cardio</button>
+    <button class="cj-chip cj-area-protein" aria-pressed="false"><span class="cj-chip-dot"></span>đạm</button>
+    <button class="cj-chip cj-area-sleep" aria-pressed="false"><span class="cj-chip-dot"></span>ngủ</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px" class="cj-area-protein">
+    <button class="cj-chip" aria-pressed="false">20 g</button>
+    <button class="cj-chip" aria-pressed="true">30 g</button>
+    <button class="cj-chip" aria-pressed="false">40 g</button>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.cj-chip').forEach(c => c.addEventListener('click', () => {
+    c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  }));
+</script>

@@ -1,0 +1,46 @@
+<!-- @dsCard height=320 -->
+<div class="cover">
+  <style>
+    .cover { position: relative; width: 960px; height: 320px; background: var(--bg); overflow: hidden; }
+    .cover svg { position: absolute; inset: 0; }
+    .c-pinkpop { fill: var(--pink-pop); } .c-pink { fill: var(--pink); }
+    .c-lilac { fill: var(--lilac); } .c-mint { fill: var(--mint); }
+    .c-coral { fill: var(--coral); } .c-butter { fill: var(--butter); }
+    .r-card { rx: var(--radius-card); } .r-tile { rx: var(--radius-tile); }
+    .cover-text { position: absolute; left: 48px; bottom: 40px; max-width: 440px; }
+    .cover-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 112px; line-height: 0.95; color: var(--ink); text-transform: lowercase; letter-spacing: -1px; }
+    .cover-tag { margin: 16px 0 0; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+  </style>
+  <svg width="960" height="320" viewBox="0 0 960 320" aria-hidden="true">
+    <!--
+      blocks: pink jar slab 200×288 (radius-card) with a pink-pop lid 168×32 (radius-tile); mint 120×200, coral 120×156, lilac 120×96, all radius-card.
+      arrangement: one tall jar slab with satellites, bleeding off the bottom, top and right edges, all right of x=480.
+      pattern: discs/pills (row "soft, friendly, large radii") — the gummies inside the jar; the README is all pills, 28px cards and gummy shapes.
+      scales: gaps space-4 (16), units on space-5/space-6 (24/32), disc r = 12 and 16 (half of space-5/space-6), radii radius-tile 16 / radius-card 28.
+    -->
+    <rect class="c-pink r-card" x="520" y="64" width="200" height="288"/>
+    <rect class="c-pinkpop r-tile" x="536" y="24" width="168" height="32"/>
+    <rect class="c-mint r-card" x="736" y="136" width="120" height="200"/>
+    <rect class="c-coral r-card" x="872" y="-36" width="120" height="156"/>
+    <rect class="c-lilac r-card" x="736" y="24" width="120" height="96"/>
+    <rect class="c-butter r-card" x="872" y="136" width="120" height="200"/>
+    <!-- gummies in the jar -->
+    <circle class="c-lilac" cx="560" cy="276" r="16"/>
+    <circle class="c-mint" cx="596" cy="284" r="16"/>
+    <circle class="c-coral" cx="632" cy="278" r="16"/>
+    <circle class="c-butter" cx="668" cy="286" r="16"/>
+    <circle class="c-pinkpop" cx="580" cy="244" r="16"/>
+    <circle class="c-butter" cx="616" cy="246" r="16"/>
+    <circle class="c-lilac" cx="652" cy="242" r="16"/>
+    <circle class="c-coral" cx="686" cy="252" r="12"/>
+    <circle class="c-mint" cx="600" cy="212" r="12"/>
+    <circle class="c-pinkpop" cx="640" cy="208" r="12"/>
+    <rect class="c-mint" x="560" y="304" width="40" height="24" rx="12"/>
+    <rect class="c-pinkpop" x="632" y="308" width="48" height="24" rx="12"/>
+  </svg>
+  <div class="cover-text">
+    <h1 class="cover-name">candy<br>jar</h1>
+    <p class="cover-tag">mở hũ kẹo ra, tập cho vui thôi</p>
+  </div>
+</div>
+<script>/* cover: static */</script>

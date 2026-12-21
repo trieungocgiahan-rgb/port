@@ -1,0 +1,24 @@
+<!-- @dsCard group="Actions" height=260 subtitle="Pill buttons with a gummy sheen, one candy per area" -->
+<div class="cj-screen" style="padding:24px;display:grid;gap:20px">
+  <div style="display:flex;flex-wrap:wrap;gap:16px">
+    <button class="cj-btn cj-area-legs">bắt đầu thôi</button>
+    <button class="cj-btn cj-area-upper">tập lưng nè</button>
+    <button class="cj-btn cj-area-cardio">đi bơi thôi</button>
+    <button class="cj-btn cj-area-protein">ghi bữa ăn</button>
+    <button class="cj-btn cj-area-sleep">đi ngủ sớm</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+    <button class="cj-btn cj-btn--soft">để sau nha</button>
+    <button class="cj-btn cj-btn--quiet">bỏ qua bài này</button>
+    <button class="cj-btn cj-area-legs" disabled>đang lưu…</button>
+  </div>
+  <div style="max-width:360px">
+    <button class="cj-btn cj-btn--lg cj-btn--block cj-area-legs" id="go">xong buổi rồi</button>
+  </div>
+</div>
+<script>
+  const go = document.getElementById('go');
+  go.addEventListener('click', () => {
+    go.classList.remove('cj-wobble'); void go.offsetWidth; go.classList.add('cj-wobble');
+  });
+</script>

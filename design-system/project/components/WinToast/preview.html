@@ -1,0 +1,19 @@
+<!-- @dsCard group="Feedback" height=230 subtitle="Small-win messages: cheeky, warm, one emoji max" -->
+<div class="cj-screen" style="padding:24px;display:grid;gap:12px;justify-items:start" id="w">
+  <div class="cj-toast cj-area-legs" role="status"><span class="cj-toast-gem" aria-hidden="true"></span>lên tạ rồi đó 🍬</div>
+  <div class="cj-toast cj-area-protein" role="status"><span class="cj-toast-gem" aria-hidden="true"></span>đủ đạm hôm nay rồi nha</div>
+  <div class="cj-toast cj-area-sleep" role="status"><span class="cj-toast-gem" aria-hidden="true"></span>nghỉ cũng là tập, mai mình quay lại</div>
+  <button class="cj-btn cj-btn--quiet" id="again">thêm một cái nữa</button>
+</div>
+<script>
+  const lines = [['cardio', 'bơi thêm 2 vòng, đỉnh ghê'], ['upper', '7 ngày liền rồi đó ✨'], ['legs', 'chân căng xong, nghỉ xíu nha']];
+  let i = 0;
+  document.getElementById('again').addEventListener('click', () => {
+    const [a, t] = lines[i++ % lines.length];
+    const el = document.createElement('div');
+    el.className = 'cj-toast cj-pop-in cj-area-' + a; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="cj-toast-gem" aria-hidden="true"></span>' + t;
+    const w = document.getElementById('w'); w.insertBefore(el, w.firstChild);
+    if (w.querySelectorAll('.cj-toast').length > 4) w.querySelectorAll('.cj-toast')[4].remove();
+  });
+</script>
