@@ -44,7 +44,7 @@ export function Stepper({ value, onChange, step, min = 0, max = 99999, unit, lab
             onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }}
           />
         ) : typable ? (
-          <button type="button" className="!w-full !h-auto !bg-transparent !shadow-none !text-[inherit]" aria-label={`Nhập ${label}`}
+          <button type="button" aria-label={`Nhập ${label}`}
             onClick={() => { setDraft(value == null ? '' : String(value)); setEditing(true); }}>
             {value == null ? placeholder : fmtNum(value, digits)}
             {unit && value != null && <span className="meta ml-1">{unit}</span>}
@@ -82,7 +82,7 @@ export function Bar({ value, max, label }: { value: number; max: number; label: 
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)}>
-      <div className="bar-fill" style={{ width: `${pct}%` }} />
+      <span style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -91,12 +91,12 @@ export function Bar({ value, max, label }: { value: number; max: number; label: 
 
 export function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} className="switch-row" onClick={() => onChange(!checked)}>
+    <button type="button" role="switch" aria-checked={checked} className="row !min-h-11 !py-1 w-full bg-transparent border-0 text-left cursor-pointer justify-between" onClick={() => onChange(!checked)}>
       <span className="grid">
         <span className="label">{label}</span>
         {hint && <span className="meta">{hint}</span>}
       </span>
-      <span className="switch" aria-checked={checked} aria-hidden="true" />
+      <span className="switch" aria-hidden="true" />
     </button>
   );
 }
@@ -118,10 +118,10 @@ export function Sheet({ open, onClose, title, children, area }: { open: boolean;
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
     >
       {open && (
-        <div className="p-5 pb-[calc(20px+env(safe-area-inset-bottom))] grid gap-4 overflow-y-auto max-h-[92dvh]">
+        <div className="p-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] grid gap-4 overflow-y-auto max-h-[90dvh]">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="t-title">{title}</h2>
-            <button type="button" className="btn btn-quiet !px-0 !w-11" aria-label="Đóng" onClick={onClose}><Icon name="close" /></button>
+            <h2>{title}</h2>
+            <button type="button" className="btn btn-plain btn-icon" aria-label="Đóng" onClick={onClose}><Icon name="close" size={20} /></button>
           </div>
           {children}
         </div>
@@ -149,12 +149,11 @@ export function ToastHost({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="contents">
         {msg && (
-          <div key={msg.id} className={`toast ${msg.area ? `a-${msg.area}` : ''}`} role="status">
-            <span className="toast-gem" aria-hidden="true" />
-            <span className="min-w-0">{msg.text}</span>
+          <div key={msg.id} className="toast" role="status">
+            <span className="min-w-0 py-2">{msg.text}</span>
             {msg.undo ? (
-              <button type="button" className="btn btn-quiet !min-h-9 !py-1 !px-4" onClick={() => { msg.undo?.(); setMsg(null); }}>Hoàn tác</button>
-            ) : <span className="w-1" />}
+              <button type="button" className="btn btn-text !min-h-9" onClick={() => { msg.undo?.(); setMsg(null); }}>Hoàn tác</button>
+            ) : <span className="w-2" />}
           </div>
         )}
       </div>
@@ -201,6 +200,13 @@ const PATHS: Record<string, string> = {
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
   ruler: 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
   send: 'M4 12l16-8-6 16-2.5-6.5z',
+  chevron: 'M9 6l6 6-6 6',
+  dumbbell: 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
+  drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  walk: 'M13 4a1.5 1.5 0 1 0 0 .01M10 21l2-6 3 3v3M9 12l2-4 3 2 3 1M11 8l-2 5',
+  cup: 'M6 8h12l-1.5 12h-9zM5 8h14M9 4l1 4M15 4l-1 4',
+  leaf: 'M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7',
 };
 
 export function Icon({ name, size = 24 }: { name: keyof typeof PATHS | string; size?: number }) {

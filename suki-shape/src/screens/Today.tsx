@@ -1,225 +1,189 @@
-import { useMemo, useState } from 'react';
-import { ACCESSORY_FROM_WEEK, BASELINE, CARDIO_KINDS, EXERCISES, PROTEIN_CHIPS, TARGETS, type ProteinChip } from '../plan';
-import { updateDay, updateSettings, type DayLog } from '../db';
-import type { AppData } from '../data';
-import { addDays, dayMonth, fmtNum, mondayOf, WEEKDAY_LONG, weekday, type ISODate } from '../lib/date';
-import { dayPlan, dueInBody, dueMeasurement, duePhoto, FREE_MEAL_AT, isCardio, isDeload, isStrength, moveOffer, plannedType, typeFor, weekOf, weekProgress } from '../lib/schedule';
-import { proteinOf, weekSummary } from '../lib/stats';
-import { startSession, exerciseOrder } from '../lib/workout';
-import { Bar, Icon, Ring, Stepper, Switch, useLongPress, useToast } from '../components/ui';
-import { ChipSheet, InBodySheet, MeasureSheet, NutritionSheet, PhotoSheet } from '../components/sheets';
-import { WeekSummaryCard } from './Calendar';
+import { useState } from 'react';
+import { ACCESSORY_FROM_WEEK, CARDIO_KINDS, EXERCISES, TARGETS } from '../plan';
+import type { DayLog } from '../db';
+import { useStore, type AppData } from '../store';
+import { addDays, dayMonth, fmtNum, mondayOf, WEEKDAY_LONG, WEEKDAY_SHORT, weekDates, weekday, type ISODate } from '../lib/date';
+import { dayPlan, dayStatus, FREE_MEAL_AT, isCardio, isDeload, isStrength, moveOffer, plannedType, typeFor, weekOf, weekProgress } from '../lib/schedule';
+import { proteinOf } from '../lib/stats';
+import { exerciseOrder, newSession } from '../lib/workout';
+import { Icon, Ring, Stepper, Switch, useToast } from '../components/ui';
+import {
+  FoodSheet, InBodySheet, MeasureSheet, NumberSheet, PhotoSheet, ProteinChipButton, SummarySheet, TasksSheet,
+  topChips, useAddProtein, weekTasks, type NumberSpec, type TaskKind,
+} from '../components/sheets';
 
-interface Props { data: AppData; todayISO: ISODate; go: (r: string) => void; openSettings: () => void }
+interface Props { data: AppData; todayISO: ISODate; openWorkout: (id: number) => void; openCalendar: () => void; openSettings: () => void }
 
-export default function Today({ data, todayISO, go, openSettings }: Props) {
-  const { settings, days, sessions } = data;
+export default function Today({ data, todayISO, openWorkout, openCalendar, openSettings }: Props) {
+  const { settings } = data;
   const week = weekOf(settings.startDate, todayISO);
-  const day = days.get(todayISO);
-  const [sheet, setSheet] = useState<null | 'nutrition' | 'measure' | 'inbody' | 'photo'>(null);
-  const dismissed = (k: string) => settings.dismissed[k] === todayISO;
-  const dismiss = (k: string) => updateSettings((s) => { s.dismissed = { ...s.dismissed, [k]: todayISO }; });
   const notStarted = todayISO < settings.startDate;
-
-  const prompts: { key: string; area: string; icon: string; title: string; body: string; open: () => void }[] = [];
-  if (!notStarted) {
-    if (dueInBody(settings.startDate, todayISO, data.inbody) && !dismissed('inbody'))
-      prompts.push({ key: 'inbody', area: 'upper', icon: 'progress', title: `Tuần ${week}: đo InBody`, body: 'Xem cơ và mỡ thay đổi thế nào so với lúc bắt đầu.', open: () => setSheet('inbody') });
-    if (dueMeasurement(todayISO, data.measurements.at(-1)?.date) && !dismissed('measure'))
-      prompts.push({ key: 'measure', area: 'legs', icon: 'ruler', title: data.measurements.length ? 'Đến hẹn đo vòng' : 'Đo vòng lần đầu', body: 'Eo, mông, đùi. Một phút thôi.', open: () => setSheet('measure') });
-    if (duePhoto(todayISO, data.lastPhoto) && !dismissed('photo'))
-      prompts.push({ key: 'photo', area: 'upper', icon: 'camera', title: data.lastPhoto ? 'Đến hẹn chụp ảnh' : 'Chụp ảnh lần đầu', body: 'Trước, nghiêng, sau. Ảnh nói thật hơn cân.', open: () => setSheet('photo') });
-  }
+  const [sheet, setSheet] = useState<null | 'tasks' | TaskKind>(null);
+  const tasks = weekTasks(data, todayISO);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-6">
       <header className="flex items-center justify-between gap-3">
         <div className="grid">
           <p className="meta num">{WEEKDAY_LONG[weekday(todayISO)]}, {dayMonth(todayISO)}</p>
-          <h1 className="t-heading">{notStarted ? 'Sắp bắt đầu' : `Tuần ${Math.min(week, 26)}`}<span className="muted text-xl font-semibold">{notStarted ? '' : '/26'}</span></h1>
+          <h1 className="num">{notStarted ? 'Sắp bắt đầu' : `Tuần ${Math.min(week, 26)}/26`}{isDeload(week) && !notStarted ? <span className="meta font-normal"> · tuần nhẹ</span> : null}</h1>
         </div>
-        <button type="button" className="btn btn-soft !px-0 !w-12 !h-12" aria-label="Cài đặt" onClick={openSettings}><Icon name="gear" /></button>
+        <button type="button" className="btn btn-plain btn-icon" aria-label="Cài đặt" onClick={openSettings}><Icon name="gear" size={22} /></button>
       </header>
 
-      <div className="grid gap-5 md:grid-cols-2 md:items-start">
-        <div className="grid gap-5">
-          <TodayJar data={data} todayISO={todayISO} week={week} day={day} go={go} />
-          <WeekStrip data={data} todayISO={todayISO} go={go} />
-          {prompts.map((p) => (
-            <div key={p.key} className={`card flex items-center gap-4 a-${p.area}`}>
-              <span className="grid place-items-center w-12 h-12 rounded-full flex-none" style={{ background: 'var(--area)', color: 'var(--on-candy)' }}><Icon name={p.icon} /></span>
-              <div className="grid min-w-0 flex-1">
-                <span className="label">{p.title}</span>
-                <span className="meta">{p.body}</span>
-              </div>
-              <div className="flex flex-col gap-1 items-end">
-                <button type="button" className="btn !min-h-10 !px-4" onClick={p.open}>Mở</button>
-                <button type="button" className="btn btn-ghost !min-h-8 !py-0 meta" onClick={() => dismiss(p.key)}>Để mai</button>
-              </div>
-            </div>
-          ))}
-          {weekday(todayISO) === 6 && !notStarted && (
-            <WeekSummaryCard summary={weekSummary(mondayOf(todayISO), days, sessions)} title="Tổng kết tuần" />
+      <div className="grid gap-6 md:grid-cols-2 md:items-start">
+        <div className="grid gap-6">
+          <SessionCard data={data} todayISO={todayISO} week={week} openWorkout={openWorkout} />
+          {tasks.length > 0 && (
+            <button type="button" className="list row !px-4 text-left" onClick={() => setSheet('tasks')}>
+              <span className="whitespace-nowrap">{tasks.length} việc tuần này</span>
+              <span className="meta truncate flex-1 text-right hidden min-[480px]:block">{tasks.map((t) => t.title).join(', ')}</span>
+              <span className="flex-1 min-[480px]:hidden" />
+              <span className="muted"><Icon name="chevron" size={20} /></span>
+            </button>
           )}
+          {!notStarted && <WeekDots data={data} todayISO={todayISO} onOpen={openCalendar} />}
         </div>
-        <CheckIn data={data} todayISO={todayISO} day={day} openNutrition={() => setSheet('nutrition')} />
+        {!notStarted && <QuickLog data={data} todayISO={todayISO} />}
       </div>
 
-      <NutritionSheet open={sheet === 'nutrition'} onClose={() => setSheet(null)} />
+      <TasksSheet open={sheet === 'tasks'} onClose={() => setSheet(null)} data={data} todayISO={todayISO} pick={(k) => setSheet(k)} />
       <MeasureSheet open={sheet === 'measure'} onClose={() => setSheet(null)} date={todayISO} last={data.measurements.at(-1)} />
       <InBodySheet open={sheet === 'inbody'} onClose={() => setSheet(null)} date={todayISO} last={data.inbody.at(-1)} />
       <PhotoSheet open={sheet === 'photo'} onClose={() => setSheet(null)} date={todayISO} />
+      <SummarySheet open={sheet === 'summary'} onClose={() => setSheet(null)} data={data} todayISO={todayISO} />
     </div>
   );
 }
 
-// ---------- Today's task: the candy jar ----------
+// ---------- Today's session ----------
 
-function TodayJar({ data, todayISO, week, day, go }: { data: AppData; todayISO: ISODate; week: number; day?: DayLog; go: (r: string) => void }) {
-  const { settings, days, sessions } = data;
+function SessionCard({ data, todayISO, week, openWorkout }: { data: AppData; todayISO: ISODate; week: number; openWorkout: (id: number) => void }) {
+  const { actions } = useStore();
   const toast = useToast();
+  const { settings, days, sessions } = data;
+  const day = days.get(todayISO);
   const type = typeFor(todayISO, day);
   const plan = dayPlan(type);
   const deload = isDeload(week);
   const todays = sessions.filter((s) => s.date === todayISO && s.type === type);
   const finished = todays.find((s) => s.finishedAt);
   const active = todays.find((s) => !s.finishedAt);
-  const offer = moveOffer(todayISO, days, sessions);
   const lowSleep = day?.sleepH != null && day.sleepH < TARGETS.sleepMinH;
   const [light, setLight] = useState(false);
-  const blobs = (
-    <>
-      <span className="jar-blob" style={{ width: 160, height: 160, right: -40, top: 30 }} />
-      <span className="jar-blob" style={{ width: 70, height: 70, right: 90, top: 120 }} />
-    </>
-  );
 
-  const start = async () => {
-    if (active) return go(`tap-${active.id}`);
-    const id = await startSession(todayISO, type, week, settings, light);
-    go(`tap-${id}`);
-  };
-
-  const logCardio = async (kind: string, minutes: number) => {
+  const logCardio = (kind: string, minutes: number) => {
     const prev = day?.cardio;
-    await updateDay(todayISO, (d) => { d.cardio = { kind, minutes, at: Date.now() }; });
-    toast({ text: `${kind} ${minutes} phút, xong!`, area: 'cardio', undo: () => updateDay(todayISO, (d) => { d.cardio = prev; }) });
+    actions.patchDay(todayISO, (d) => { d.cardio = { kind, minutes, at: Date.now() }; });
+    toast({ text: `Đã ghi ${kind.toLowerCase()} ${minutes} phút`, undo: () => actions.patchDay(todayISO, (d) => { d.cardio = prev; }) });
   };
+
+  const head = (kicker: string, title: string, sub?: string) => (
+    <div className="flex gap-3">
+      <span className="bar-mark" aria-hidden="true" />
+      <div className="grid gap-0.5 min-w-0">
+        <span className="meta">{kicker}</span>
+        <h2>{title}</h2>
+        {sub && <span className="meta num">{sub}</span>}
+      </div>
+    </div>
+  );
 
   if (todayISO < settings.startDate) {
     return (
-      <section className="jar a-rest" aria-label="Hôm nay">
-        <div className="jar-lid" />{blobs}
-        <div className="p-6 grid gap-2">
-          <p className="label">Kế hoạch bắt đầu</p>
-          <h2 className="t-display">{WEEKDAY_LONG[weekday(settings.startDate)]}, {dayMonth(settings.startDate)}</h2>
-          <p>Nghỉ ngơi, ăn đủ đạm, ngủ sớm. Đến ngày là app tự bày bài cho bạn.</p>
-        </div>
+      <section className="card grid gap-3 a-rest" aria-label="Hôm nay">
+        {head('Kế hoạch bắt đầu', `${WEEKDAY_LONG[weekday(settings.startDate)]}, ${dayMonth(settings.startDate)}`)}
+        <p className="meta">Trước đó: ăn đủ đạm, ngủ trước {TARGETS.bedtime}.</p>
       </section>
     );
   }
 
   if (isStrength(type)) {
     const order = exerciseOrder(type, week, settings);
-    const totalSets = finished ? Object.values(finished.sets).reduce((n, s) => n + s.length, 0) : 0;
     const acc = plan.accessory ? EXERCISES[settings.swaps[plan.accessory] ?? plan.accessory] : null;
+    const start = () => {
+      if (active) return openWorkout(active.id as number);
+      const s = newSession(todayISO, type, week, settings, light);
+      actions.addSession(s);
+      openWorkout(s.id as number);
+    };
+    if (finished) {
+      const sets = Object.values(finished.sets).reduce((n, s) => n + s.length, 0);
+      return (
+        <section className={`card grid gap-3 a-${plan.area}`} aria-label="Bài tập hôm nay">
+          {head('Đã xong hôm nay', plan.name, `${sets} hiệp${finished.pbs?.length ? ` · ${finished.pbs.length} kỷ lục mới` : ''}`)}
+          {plan.cardio && <CardioAddon done={!!day?.cardio} label={plan.cardio.label} onDone={() => logCardio('Đi bộ dốc', plan.cardio?.minutes ?? 15)} />}
+        </section>
+      );
+    }
     return (
-      <section className={`jar a-${plan.area}`} aria-label="Bài tập hôm nay">
-        <div className="jar-lid" />{blobs}
-        <div className="p-6 pt-5 grid gap-4">
-          <div className="grid gap-1">
-            <p className="label">{finished ? 'Hôm nay xong rồi' : day?.override ? 'Tập bù hôm nay' : 'Hôm nay tập'}</p>
-            <h2 className="t-display">{plan.name}</h2>
+      <section className={`card grid gap-4 a-${plan.area}`} aria-label="Bài tập hôm nay">
+        {head(day?.override ? 'Tập bù hôm nay' : 'Hôm nay', plan.name,
+          `${order.length} bài · ~${order.length * 11 + (plan.cardio?.minutes ?? 0)} phút${deload ? ' · 2 hiệp mỗi bài' : ''}`)}
+        <p className="meta">{order.map((id) => EXERCISES[id].name).join(' · ')}</p>
+        {((lowSleep || light) && !active) || (week >= ACCESSORY_FROM_WEEK && acc && !active) ? (
+          <div className="grid -my-1">
+            {(lowSleep || light) && !active && (
+              <Switch checked={light} onChange={setLight} label="Tập nhẹ hôm nay" hint="Bớt 1 hiệp mỗi bài, giữ mức tạ" />
+            )}
+            {week >= ACCESSORY_FROM_WEEK && acc && !active && (
+              <Switch checked={settings.accessories} onChange={(v) => actions.patchSettings((s) => { s.accessories = v; })} label={`Thêm bài phụ: ${acc.name}`} />
+            )}
           </div>
-          {finished ? (
-            <>
-              <p className="label num">{totalSets} hiệp{finished.pbs?.length ? ` · ${finished.pbs.length} kỷ lục mới` : ''}. Giỏi lắm!</p>
-              {plan.cardio && <CardioAddon done={!!day?.cardio} label={plan.cardio.label} onDone={() => logCardio('Đi bộ dốc', plan.cardio?.minutes ?? 15)} />}
-            </>
-          ) : (
-            <>
-              <div className="flex flex-wrap gap-2">
-                <span className="tag tag-glass num">{order.length} bài</span>
-                <span className="tag tag-glass num">~{order.length * 11 + (plan.cardio?.minutes ?? 0)} phút</span>
-                {deload && <span className="tag tag-glass">Tuần nhẹ: 2 hiệp/bài</span>}
-              </div>
-              <ol className="m-0 p-0 list-none grid gap-1">
-                {order.map((id, i) => (
-                  <li key={id} className="flex gap-2"><span className="num opacity-70 w-5">{i + 1}.</span>{EXERCISES[id].name}</li>
-                ))}
-              </ol>
-              {(lowSleep || light) && !active && (
-                <div className="rounded-2xl bg-white/55 px-4 py-2">
-                  <Switch checked={light} onChange={setLight} label="Tập nhẹ hôm nay" hint="Ngủ ít thì bớt 1 hiệp mỗi bài, giữ tạ cũ" />
-                </div>
-              )}
-              {week >= ACCESSORY_FROM_WEEK && acc && !active && (
-                <div className="rounded-2xl bg-white/55 px-4 py-2">
-                  <Switch checked={settings.accessories} onChange={(v) => updateSettings((s) => { s.accessories = v; })} label={`Thêm bài phụ: ${acc.name}`} />
-                </div>
-              )}
-              <button type="button" className="btn btn-lg btn-block" onClick={start}>
-                <Icon name="play" /> {active ? 'Tập tiếp' : 'Bắt đầu tập'}
-              </button>
-              {plan.cardio && <CardioAddon done={!!day?.cardio} label={plan.cardio.label} onDone={() => logCardio('Đi bộ dốc', plan.cardio?.minutes ?? 15)} />}
-              {day?.override && !active && (
-                <button type="button" className="btn btn-ghost !text-[var(--on-candy)] justify-self-start" onClick={() => updateDay(todayISO, (d) => { delete d.override; })}>
-                  Thôi, quay lại {dayPlan(plannedType(todayISO)).name.toLowerCase()}
-                </button>
-              )}
-            </>
-          )}
-        </div>
+        ) : null}
+        <button type="button" className="btn btn-primary btn-lg btn-block" onClick={start}>
+          <Icon name="play" size={20} /> {active ? 'Tập tiếp' : 'Bắt đầu tập'}
+        </button>
+        {plan.cardio && <CardioAddon done={!!day?.cardio} label={plan.cardio.label} onDone={() => logCardio('Đi bộ dốc', plan.cardio?.minutes ?? 15)} />}
+        {day?.override && !active && (
+          <button type="button" className="btn btn-text justify-self-start" onClick={() => actions.patchDay(todayISO, (d) => { delete d.override; })}>
+            Quay lại {dayPlan(plannedType(todayISO)).name.toLowerCase()}
+          </button>
+        )}
       </section>
     );
   }
 
   if (isCardio(type)) {
+    const offer = moveOffer(todayISO, days, sessions);
     return (
-      <section className="jar a-cardio" aria-label="Cardio hôm nay">
-        <div className="jar-lid" />{blobs}
-        <div className="p-6 pt-5 grid gap-4">
-          <div className="grid gap-1">
-            <p className="label">{day?.cardio ? 'Hôm nay xong rồi' : 'Hôm nay vận động'}</p>
-            <h2 className="t-display">{plan.name}</h2>
-            {!day?.cardio && <p>{plan.cardio?.label}</p>}
-          </div>
-          {day?.cardio ? (
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <p className="label num">{day.cardio.kind} · {day.cardio.minutes} phút ✓</p>
-              <button type="button" className="btn btn-soft" onClick={() => updateDay(todayISO, (d) => { delete d.cardio; })}>Sửa</button>
-            </div>
-          ) : (
+      <section className="card grid gap-4 a-cardio" aria-label="Cardio hôm nay">
+        {day?.cardio ? (
+          <>
+            {head('Đã xong hôm nay', plan.name, `${day.cardio.kind} · ${day.cardio.minutes} phút`)}
+            <button type="button" className="btn btn-text justify-self-start" onClick={() => actions.patchDay(todayISO, (d) => { delete d.cardio; })}>Sửa</button>
+          </>
+        ) : (
+          <>
+            {head('Hôm nay', plan.name, plan.cardio?.label)}
             <CardioLogger kinds={plan.cardio?.kinds ?? CARDIO_KINDS} minutes={plan.cardio?.minutes ?? 30} onDone={logCardio} />
-          )}
-          {offer && (
-            <div className="rounded-2xl bg-white/55 p-4 grid gap-3">
-              <p><b>{dayPlan(offer).name}</b> tuần này chưa tập. Muốn tập bù hôm nay không? Không thì thôi, không sao hết.</p>
-              <button type="button" className="btn a-legs justify-self-start" onClick={() => updateDay(todayISO, (d) => { d.override = offer; })}>Đổi sang {dayPlan(offer).name}</button>
-            </div>
-          )}
-        </div>
+          </>
+        )}
+        {offer && (
+          <div className="grid gap-1 border-t border-[var(--line)] pt-3">
+            <p className="meta">{dayPlan(offer).name} tuần này chưa tập. Có thể tập bù hôm nay thay cho cardio.</p>
+            <button type="button" className="btn btn-text justify-self-start !px-0" onClick={() => actions.patchDay(todayISO, (d) => { d.override = offer; })}>
+              Đổi sang {dayPlan(offer).name}
+            </button>
+          </div>
+        )}
       </section>
     );
   }
 
   return (
-    <section className="jar a-rest" aria-label="Hôm nay nghỉ">
-      <div className="jar-lid" />{blobs}
-      <div className="p-6 pt-5 grid gap-2">
-        <p className="label">Hôm nay</p>
-        <h2 className="t-display">Nghỉ hẳn</h2>
-        <p>Cơ lớn lên lúc nghỉ. Đi dạo nhẹ thì được, còn lại cứ thảnh thơi nha.</p>
-      </div>
+    <section className="card grid gap-3 a-rest" aria-label="Hôm nay nghỉ">
+      {head('Hôm nay', 'Nghỉ hẳn')}
+      <p className="meta">Đi dạo nhẹ thì được. Ngủ trước {TARGETS.bedtime}.</p>
     </section>
   );
 }
 
 function CardioAddon({ done, label, onDone }: { done: boolean; label: string; onDone: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/55 pl-4 pr-2 py-2">
-      <span className="label">{done ? `${label} ✓` : `Sau đó: ${label}`}</span>
-      {!done && <button type="button" className="btn btn-soft !min-h-11" onClick={onDone}>Xong</button>}
+    <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
+      <span>{done ? <>{label} <span className="meta">· đã xong</span></> : <><span className="meta">Sau đó:</span> {label}</>}</span>
+      {!done && <button type="button" className="btn !min-h-10 !px-4" onClick={onDone}>Xong</button>}
     </div>
   );
 }
@@ -229,177 +193,135 @@ function CardioLogger({ kinds, minutes, onDone }: { kinds: string[]; minutes: nu
   const [min, setMin] = useState(minutes);
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Môn">
-        {kinds.map((k) => <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
-      </div>
+      {kinds.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Môn">
+          {kinds.map((k) => <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
+        </div>
+      )}
       <div className="flex items-center gap-3 flex-wrap">
         <Stepper label="phút" value={min} step={5} min={5} max={120} unit="phút" digits={0} onChange={setMin} />
-        <button type="button" className="btn btn-lg flex-1" onClick={() => onDone(kind, min)}><Icon name="check" /> Xong</button>
+        <button type="button" className="btn btn-primary btn-lg flex-1" onClick={() => onDone(kind, min)}><Icon name="check" size={20} /> Ghi xong</button>
       </div>
     </div>
   );
 }
 
-// ---------- Week strip: progress toward the free meal ----------
+// ---------- Week: 7 dots, planned vs done ----------
 
-function WeekStrip({ data, todayISO, go }: { data: AppData; todayISO: ISODate; go: (r: string) => void }) {
-  const p = weekProgress(mondayOf(todayISO), data.days, data.sessions);
+function WeekDots({ data, todayISO, onOpen }: { data: AppData; todayISO: ISODate; onOpen: () => void }) {
+  const mon = mondayOf(todayISO);
+  const p = weekProgress(mon, data.days, data.sessions);
   const left = Math.max(0, FREE_MEAL_AT - p.done);
   return (
-    <button type="button" className="card a-legs text-left grid gap-3 cursor-pointer border-0 w-full" onClick={() => go('lich')} aria-label={`Tuần này ${p.done} trên ${p.planned} buổi. Xem lịch`}>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="label">Tuần này</span>
-        <span className="t-title num">{p.done}<span className="meta">/{p.planned} buổi</span></span>
+    <section className="section" aria-label="Tuần này">
+      <div className="section-h">
+        <span>Tuần này</span>
+        <span className="num">{p.done}/{p.planned} buổi</span>
       </div>
-      <Bar value={p.done} max={p.planned} label="Buổi tập tuần này" />
-      <span className="meta">{left === 0 ? 'Bữa tự do tuần này đã mở. Ăn món mình thích, không cần áy náy 🍰' : `Còn ${left} buổi là mở bữa tự do cuối tuần.`}</span>
-    </button>
-  );
-}
-
-// ---------- Daily check-in ----------
-
-function CheckIn({ data, todayISO, day, openNutrition }: { data: AppData; todayISO: ISODate; day?: DayLog; openNutrition: () => void }) {
-  const { settings, days } = data;
-  const toast = useToast();
-  const [chipEdit, setChipEdit] = useState<{ id?: string; label: string; g: number } | null>(null);
-  const protein = proteinOf(day);
-  const water = day?.waterMl ?? 0;
-  const lastOf = <K extends keyof DayLog>(k: K): DayLog[K] | undefined => {
-    for (let i = 1; i <= 30; i++) {
-      const v = days.get(addDays(todayISO, -i))?.[k];
-      if (v != null) return v;
-    }
-    return undefined;
-  };
-  const lastWeight = useMemo(() => {
-    const ws = [...days.values()].filter((d) => d.weight != null && d.date < todayISO).sort((a, b) => b.date.localeCompare(a.date));
-    return ws[0]?.weight ?? BASELINE.weight;
-  }, [days, todayISO]);
-
-  const chips: ProteinChip[] = [
-    ...PROTEIN_CHIPS.map((c) => ({ ...c, g: settings.chipGrams[c.id] ?? c.g })),
-    ...settings.customChips,
-  ];
-  const addProtein = async (c: ProteinChip) => {
-    const at = Date.now();
-    await updateDay(todayISO, (d) => { d.protein.push({ label: c.label, g: c.g, at }); });
-    toast({ text: `+${c.g} g đạm · ${c.label}`, area: 'protein', undo: () => updateDay(todayISO, (d) => { d.protein = d.protein.filter((p) => p.at !== at); }) });
-  };
-  const addWater = async (ml: number) => {
-    await updateDay(todayISO, (d) => { d.waterMl = Math.max(0, d.waterMl + ml); });
-  };
-  const sleepSeed = (lastOf('sleepH') as number | undefined) ?? TARGETS.sleepH;
-  const stepsSeed = (lastOf('steps') as number | undefined) ?? 6000;
-  const noSugar = !!day?.noSugar;
-
-  return (
-    <section className="card grid gap-5" aria-label="Ghi nhanh hôm nay">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="t-title">Ghi nhanh</h2>
-        <button type="button" className="btn btn-ghost meta !underline" onClick={openNutrition}>Ăn bao nhiêu là đủ?</button>
-      </div>
-
-      {/* Protein */}
-      <div className="a-protein grid gap-3">
-        <div className="flex items-center gap-4">
-          <Ring value={protein} goal={TARGETS.proteinMin} size={112} stroke={12} label={`Đạm ${protein} trên ${TARGETS.proteinMin} gam`}>
-            <span className="t-title num leading-none">{protein}</span>
-            <span className="meta">/{TARGETS.proteinMin}–{TARGETS.proteinMax} g</span>
-          </Ring>
-          <div className="grid gap-1 min-w-0">
-            <span className="label">Đạm</span>
-            <span className="meta">
-              {protein >= TARGETS.proteinMin ? 'Đủ đạm rồi, tuyệt!' : `Còn ${TARGETS.proteinMin - protein} g. Chạm món vừa ăn.`}
-            </span>
-            {day?.protein.length ? <span className="meta truncate">{day.protein.map((p) => p.label).join(', ')}</span> : null}
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Thêm đạm">
-          {chips.map((c) => (
-            <ProteinChipButton key={c.id} chip={c} onTap={() => addProtein(c)} onLong={() => setChipEdit(c)} />
-          ))}
-          <button type="button" className="chip" onClick={() => setChipEdit({ label: '', g: 10 })}><Icon name="plus" size={18} /> Món khác</button>
-        </div>
-        <p className="meta">Giữ lâu một món để sửa số gam.</p>
-      </div>
-
-      {/* Water */}
-      <div className="a-cardio grid gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <span className="label">Nước</span>
-          <span className="meta num"><b className="text-[var(--ink)] text-base">{fmtNum(water / 1000, 2)}</b> / {fmtNum(TARGETS.waterMl / 1000, 2)} lít</span>
-        </div>
-        <Bar value={water} max={TARGETS.waterMl} label="Nước hôm nay" />
-        <div className="flex gap-2">
-          <button type="button" className="btn btn-quiet !w-12 !px-0" aria-label="Bớt 250 ml" disabled={!water} onClick={() => addWater(-TARGETS.waterStep)}>−</button>
-          <button type="button" className="btn flex-1" onClick={() => addWater(TARGETS.waterStep)}>+ 1 ly 250 ml</button>
-        </div>
-      </div>
-
-      {/* Sleep */}
-      <div className="a-rest flex items-center justify-between gap-3 flex-wrap">
-        <div className="grid">
-          <span className="label">Ngủ đêm qua</span>
-          <span className="meta">Mục tiêu {TARGETS.sleepH} tiếng · lên giường {TARGETS.bedtime}</span>
-        </div>
-        {day?.sleepH == null ? (
-          <div className="flex gap-2 items-center">
-            <button type="button" className="btn btn-quiet" onClick={() => updateDay(todayISO, (d) => { d.sleepH = sleepSeed; })}>{fmtNum(sleepSeed)} tiếng</button>
-            <button type="button" className="btn btn-ghost meta" onClick={() => updateDay(todayISO, (d) => { d.sleepH = sleepSeed - 0.5; })}>khác</button>
-          </div>
-        ) : (
-          <Stepper label="giờ ngủ" value={day.sleepH} step={0.5} min={0} max={14} unit="tiếng" onChange={(v) => updateDay(todayISO, (d) => { d.sleepH = v; })} />
-        )}
-      </div>
-
-      {/* Steps */}
-      <div className="a-cardio flex items-center justify-between gap-3 flex-wrap">
-        <div className="grid">
-          <span className="label">Bước chân</span>
-          <span className="meta num">Mục tiêu {TARGETS.steps.toLocaleString('vi-VN')}{day?.steps != null && day.steps >= TARGETS.steps ? ' ✓' : ''}</span>
-        </div>
-        <Stepper label="bước chân" value={day?.steps ?? null} seed={stepsSeed} step={500} min={0} max={60000} digits={0} typable placeholder="chưa ghi"
-          onChange={(v) => updateDay(todayISO, (d) => { d.steps = v; })} />
-      </div>
-
-      {/* No sugary drinks */}
-      <div className="a-cardio">
-        <Switch checked={noSugar} onChange={(v) => updateDay(todayISO, (d) => { d.noSugar = v; })} label="Không trà sữa, nước ngọt" hint="hôm nay" />
-      </div>
-
-      {/* Weight (optional) */}
-      <div className="a-upper flex items-center justify-between gap-3 flex-wrap">
-        <div className="grid">
-          <span className="label">Cân nặng <span className="meta">(tuỳ chọn)</span></span>
-          <span className="meta">Lên xuống mỗi ngày là do nước. Xem trung bình 7 ngày ở Tiến độ.</span>
-        </div>
-        <Stepper label="cân nặng" value={day?.weight ?? null} seed={lastWeight} step={0.1} min={30} max={150} unit="kg" typable placeholder="chưa cân"
-          onChange={(v) => updateDay(todayISO, (d) => { d.weight = v; })} />
-      </div>
-
-      <ChipSheet
-        open={!!chipEdit} onClose={() => setChipEdit(null)} chip={chipEdit}
-        onSave={(label, g) => {
-          const id = chipEdit?.id;
-          updateSettings((s) => {
-            if (!id) s.customChips = [...s.customChips, { id: `c${Date.now()}`, label, g }];
-            else if (id.startsWith('c')) s.customChips = s.customChips.map((c) => (c.id === id ? { ...c, label, g } : c));
-            else s.chipGrams = { ...s.chipGrams, [id]: g };
-          });
-          if (!id) addProtein({ id: 'new', label, g });
-        }}
-        onDelete={chipEdit?.id?.startsWith('c') ? () => updateSettings((s) => { s.customChips = s.customChips.filter((c) => c.id !== chipEdit?.id); }) : undefined}
-      />
+      <button type="button" className="card grid gap-3 text-left cursor-pointer w-full" onClick={onOpen} aria-label={`Tuần này ${p.done} trên ${p.planned} buổi. Mở lịch`}>
+        <ol className="grid grid-cols-7 m-0 p-0 list-none" aria-hidden="true">
+          {weekDates(mon).map((d, i) => {
+            const day: DayLog | undefined = data.days.get(d);
+            const plan = dayPlan(typeFor(d, day));
+            const st = dayStatus(d, todayISO, day, data.sessions);
+            const isToday = d === todayISO;
+            return (
+              <li key={d} className={`grid justify-items-center gap-1.5 a-${plan.area}`}>
+                <span className={`meta ${isToday ? '!text-[var(--ink)] font-semibold' : ''}`}>{WEEKDAY_SHORT[i]}</span>
+                <span
+                  className="grid place-items-center w-7 h-7 rounded-full"
+                  style={
+                    st === 'rest' ? { background: 'transparent' }
+                      : st === 'done' ? { background: 'var(--area)', color: '#fff' }
+                        : st === 'missed' ? { border: '2px solid var(--line)' }
+                          : { border: '2px solid var(--area)', opacity: st === 'partial' || isToday ? 1 : 0.55 }
+                  }
+                >
+                  {st === 'done' ? <Icon name="check" size={16} /> : st === 'rest' ? <span className="w-2 h-0.5 rounded bg-[var(--line)]" /> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <span className="meta">
+          {left === 0 ? 'Đã đủ 5 buổi: tuần này có một bữa tự do.' : `Thêm ${left} buổi nữa là có một bữa tự do cuối tuần.`}
+        </span>
+      </button>
     </section>
   );
 }
 
-function ProteinChipButton({ chip, onTap, onLong }: { chip: ProteinChip; onTap: () => void; onLong: () => void }) {
-  const handlers = useLongPress(onLong, onTap);
+// ---------- Quick log ----------
+
+function QuickLog({ data, todayISO }: { data: AppData; todayISO: ISODate }) {
+  const { actions } = useStore();
+  const day = data.days.get(todayISO);
+  const add = useAddProtein(todayISO);
+  const [food, setFood] = useState(false);
+  const [num, setNum] = useState<NumberSpec | null>(null);
+  const protein = proteinOf(day);
+  const water = day?.waterMl ?? 0;
+  const lastOf = (k: 'sleepH' | 'steps'): number | undefined => {
+    for (let i = 1; i <= 30; i++) {
+      const v = data.days.get(addDays(todayISO, -i))?.[k];
+      if (v != null) return v;
+    }
+    return undefined;
+  };
+  const setDay = (fn: (d: DayLog) => void) => actions.patchDay(todayISO, fn);
+
   return (
-    <button type="button" className="chip" {...handlers} aria-label={`${chip.label}, ${chip.g} gam đạm. Giữ lâu để sửa`}>
-      {chip.label} <small className="num">{chip.g} g</small>
-    </button>
+    <section className="section" aria-label="Ghi nhanh hôm nay">
+      <h2 className="section-h">Ghi nhanh</h2>
+      <div className="list">
+        <div className="grid gap-2 py-3 a-protein">
+          <div className="flex items-center gap-3">
+            <Ring value={protein} goal={TARGETS.proteinMin} size={44} stroke={5} label={`Đạm ${protein} trên ${TARGETS.proteinMin} gam`} />
+            <div className="grid flex-1 min-w-0">
+              <span className="label">Đạm</span>
+              <span className="meta num">{protein} / {TARGETS.proteinMin}–{TARGETS.proteinMax} g</span>
+            </div>
+            <button type="button" className="btn !min-h-10 !px-4" onClick={() => setFood(true)}>Thêm</button>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Món hay ăn">
+            {topChips(data).map((c) => <ProteinChipButton key={c.id} chip={c} onTap={() => add(c)} />)}
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="grid flex-1">
+            <span className="label">Nước</span>
+            <span className="meta num">{fmtNum(water / 1000, 2)} / {fmtNum(TARGETS.waterMl / 1000, 2)} lít</span>
+          </div>
+          <button type="button" className="btn btn-plain btn-icon" aria-label="Bớt 250 ml" disabled={!water} onClick={() => setDay((d) => { d.waterMl = Math.max(0, d.waterMl - TARGETS.waterStep); })}>−</button>
+          <button type="button" className="btn btn-plain btn-icon" aria-label="Thêm 250 ml" onClick={() => setDay((d) => { d.waterMl += TARGETS.waterStep; })}>+</button>
+        </div>
+
+        <button type="button" className="row" onClick={() => setNum({
+          title: 'Ngủ đêm qua', label: 'giờ ngủ', unit: 'tiếng', step: 0.5, min: 0, max: 14, digits: 1,
+          value: day?.sleepH, seed: lastOf('sleepH') ?? TARGETS.sleepH, hint: `Mục tiêu ${TARGETS.sleepH} tiếng, lên giường ${TARGETS.bedtime}.`,
+          onSave: (v) => setDay((d) => { d.sleepH = v; }),
+        })}>
+          <span className="label flex-1">Ngủ đêm qua</span>
+          <span className={`num ${day?.sleepH == null ? 'meta' : ''}`}>{day?.sleepH == null ? 'Chưa ghi' : `${fmtNum(day.sleepH)} tiếng`}</span>
+          <span className="muted"><Icon name="chevron" size={18} /></span>
+        </button>
+
+        <button type="button" className="row" onClick={() => setNum({
+          title: 'Bước chân hôm nay', label: 'bước chân', unit: '', step: 500, min: 0, max: 60000, digits: 0,
+          value: day?.steps, seed: lastOf('steps') ?? 6000, hint: `Mục tiêu ${TARGETS.steps.toLocaleString('vi-VN')} bước.`,
+          onSave: (v) => setDay((d) => { d.steps = v; }),
+        })}>
+          <span className="label flex-1">Bước chân</span>
+          <span className={`num ${day?.steps == null ? 'meta' : ''}`}>{day?.steps == null ? 'Chưa ghi' : day.steps.toLocaleString('vi-VN')}</span>
+          <span className="muted"><Icon name="chevron" size={18} /></span>
+        </button>
+
+        <Switch checked={!!day?.noSugar} onChange={(v) => setDay((d) => { d.noSugar = v; })} label="Không trà sữa, nước ngọt" />
+      </div>
+
+      <FoodSheet open={food} onClose={() => setFood(false)} data={data} todayISO={todayISO} />
+      <NumberSheet spec={num} onClose={() => setNum(null)} />
+    </section>
   );
 }

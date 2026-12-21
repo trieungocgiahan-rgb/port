@@ -41,7 +41,7 @@ export function coachTips(start: ISODate, todayISO: ISODate, days: Map<ISODate, 
   if (todayLog?.sleepH != null && todayLog.sleepH < TARGETS.sleepMinH && isStrength(tType)) {
     tips.push({
       id: 'sleep', area: 'rest', title: 'Đêm qua ngủ hơi ít',
-      body: 'Hôm nay tập nhẹ thôi: bật "Tập nhẹ" để mỗi bài bớt 1 hiệp, giữ tạ cũ. Tối nay lên giường trước ' + TARGETS.bedtime + ' nha.',
+      body: 'Nên tập nhẹ: bật "Tập nhẹ" để mỗi bài bớt 1 hiệp, giữ tạ cũ. Tối nay lên giường trước ' + TARGETS.bedtime + '.',
     });
   }
 
@@ -49,8 +49,8 @@ export function coachTips(start: ISODate, todayISO: ISODate, days: Map<ISODate, 
   const loggedDays = last3.filter((d) => d && d.protein.length).length;
   if (loggedDays >= 2 && last3.every((d) => proteinOf(d) < TARGETS.proteinMin)) {
     tips.push({
-      id: 'protein', area: 'protein', title: 'Đạm hơi thiếu 3 hôm rồi',
-      body: 'Dễ nhất: thêm 1 hộp sữa chua Hy Lạp và 2 quả trứng là được thêm khoảng 22 g. Hoặc 1 muỗng whey sau tập.',
+      id: 'protein', area: 'protein', title: 'Đạm thiếu 3 ngày liền',
+      body: 'Cách dễ: thêm 1 hộp sữa chua Hy Lạp và 2 quả trứng là được thêm khoảng 22 g. Hoặc 1 muỗng whey sau tập.',
     });
   }
 
@@ -61,10 +61,10 @@ export function coachTips(start: ISODate, todayISO: ISODate, days: Map<ISODate, 
     const todayFree = free === todayISO;
     tips.push({
       id: 'missed', area: dayPlan(t).area,
-      title: `${dayPlan(t).name} chưa tập, không sao`,
+      title: `${dayPlan(t).name} tuần này chưa tập`,
       body: free
-        ? `Dời sang ${free === todayISO ? 'hôm nay' : WEEKDAY_LONG[weekday(free)]} là vừa đẹp. Tuần nào cũng có lúc bận mà.`
-        : 'Tuần này hết chỗ trống rồi, cứ tiếp tục lịch tuần sau như bình thường nha.',
+        ? `Có thể dời sang ${free === todayISO ? 'hôm nay' : WEEKDAY_LONG[weekday(free)].toLowerCase()}.`
+        : 'Tuần này không còn ngày trống. Tuần sau tập theo lịch như bình thường.',
       action: todayFree ? { label: `Tập ${dayPlan(t).name} hôm nay`, kind: 'move', type: t } : undefined,
     });
   }
@@ -72,14 +72,14 @@ export function coachTips(start: ISODate, todayISO: ISODate, days: Map<ISODate, 
   if (losingTooFast([...days.values()], todayISO)) {
     tips.push({
       id: 'fast-loss', area: 'protein', title: 'Cân đang giảm hơi nhanh',
-      body: 'Trung bình giảm hơn 1 kg mỗi tuần, 2 tuần liền. Ăn thêm một chút (thêm 1 bát cơm hoặc 1 bữa phụ) để giữ cơ nha.',
+      body: 'Trung bình giảm hơn 1 kg mỗi tuần, 2 tuần liền. Ăn thêm một chút (1 bát cơm hoặc 1 bữa phụ) để giữ cơ.',
     });
   }
 
   if (!tips.length) {
     tips.push({
       id: 'ok', area: 'cardio', title: 'Mọi thứ đang ổn',
-      body: 'Cứ đều đặn như vầy. Nhìn số đo, ảnh và mức tạ, đừng chỉ nhìn cân.',
+      body: 'Giữ lịch như hiện tại. Theo dõi số đo, ảnh và mức tạ, không chỉ số cân.',
     });
   }
   return tips;

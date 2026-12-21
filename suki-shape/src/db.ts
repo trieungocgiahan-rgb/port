@@ -17,6 +17,7 @@ export interface DayLog {
   cardio?: CardioLog;
   /** Workout chosen for this date instead of the schedule (moved session). */
   override?: DayType;
+  updatedAt?: number;
 }
 
 export interface SetLog { w: number; r: number; at: number }
@@ -34,6 +35,7 @@ export interface Session {
   /** Planned sets per exercise for this session (2 in deload weeks, one fewer on a light day). */
   target: Record<string, number>;
   light?: boolean;
+  updatedAt?: number;
   pbs?: string[];
 }
 
@@ -54,6 +56,8 @@ export interface Settings {
   goals: { items: string[]; pbfTarget: string; smmGain: string };
   theme: 'auto' | 'light' | 'dark';
   dismissed: Record<string, ISODate>;
+  /** Last change to settings, measurements or InBody (the synced profile). */
+  updatedAt?: number;
 }
 
 /** The API key lives in its own table so Export never includes it. */
@@ -97,24 +101,6 @@ export function defaultSettings(startDate: ISODate): Settings {
 
 export function blankDay(date: ISODate): DayLog {
   return { date, protein: [], waterMl: 0 };
-}
-
-/** Read-modify-write one day in a transaction so fast taps never lose an update. */
-export async function updateDay(date: ISODate, fn: (d: DayLog) => void): Promise<void> {
-  await db.transaction('rw', db.days, async () => {
-    const d = (await db.days.get(date)) ?? blankDay(date);
-    fn(d);
-    await db.days.put(d);
-  });
-}
-
-export async function updateSettings(fn: (s: Settings) => void): Promise<void> {
-  await db.transaction('rw', db.settings, async () => {
-    const s = await db.settings.get('app');
-    if (!s) return;
-    fn(s);
-    await db.settings.put(s);
-  });
 }
 
 // ---------- backup ----------

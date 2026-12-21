@@ -6,7 +6,7 @@ A 6-month training companion. Vietnamese UI, mobile-first, local-first PWA: no a
 - **Workout mode**: one exercise per screen, prefilled from last time, double progression ("Lên tạ nhé"), auto rest timer, PBs on finish.
 - **Lịch**: the week, missed workouts (rescheduled without guilt), weekly summary, a 26-week overview, the weekly "bữa tự do" (free meal) at 5 of 6 workouts.
 - **Tiến độ**: PBF/SMM against the baseline InBody, a 7-day average weight, measurements, strength charts, photo compare, editable goals.
-- **Coach**: rule-based tips, and optional Claude chat if you paste an Anthropic API key (stored only on the device).
+- **Coach**: rule-based tips, plus a chat with Claude when the app runs as a Claude artifact (built-in `sample`, no API key). Elsewhere only the tips show.
 
 The whole plan (schedule, exercises, cues, swaps, deload weeks, targets, baseline) lives in `src/plan.ts`.
 
@@ -28,4 +28,8 @@ The build uses relative paths (`base: './'`), so `dist/` also works from any sub
 
 ## Data
 
-Everything is stored in IndexedDB on the device (Dexie). Back up with **Cài đặt → Xuất file JSON** and restore with **Nhập từ file**. The export never includes the API key. Coach chat sends the last 14 days, the plan and the goals to Anthropic only when you send a message.
+- **On the device**: IndexedDB (Dexie, database `suki-shape`) is the local cache. Every change updates the screen first, then saves; a failed save shows a short notice.
+- **Sync (Claude artifact only)**: the artifact's private database keeps one document per day (`d-YYYY-MM-DD`), one per workout (`s-<start time>`) and one `profile` (settings, measurements, InBody) under `data/users/<your id>/`, each with `updatedAt`. On load the newest copy wins, so the phone and the iPad stay in step. Outside the viewer, Settings says "Đang lưu trên máy này".
+- **Photos** stay on the device only.
+- **Backup**: Cài đặt → Sao chép bản sao lưu (or Xuất file JSON outside the viewer); restore with Nhập từ file.
+- **Coach chat** sends the plan, goals and a summary of the last 14 days with each question; nothing is stored.

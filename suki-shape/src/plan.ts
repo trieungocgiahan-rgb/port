@@ -58,7 +58,7 @@ export const EXERCISES: Record<string, Exercise> = {
     id: 'hipThrust', name: 'Hip thrust', main: true,
     cue: 'Lưng trên tựa ghế, cằm hơi cúi. Đẩy hông lên đến khi thân thẳng, giữ siết mông 1 giây.',
     sets: 3, repMin: 10, repMax: 12, unit: 'kg', start: 12, step: 1,
-    note: (w) => (w >= 9 ? 'Tạ đơn thấy nhẹ rồi? Tuần này thử tạ đòn (barbell) nha.' : null),
+    note: (w) => (w >= 9 ? 'Nếu tạ đơn đã nhẹ, tuần này thử tạ đòn (barbell).' : null),
   },
   plank: {
     id: 'plank', name: 'Plank',
@@ -207,6 +207,9 @@ export interface InBody { date: string; weight: number; smm: number; bfm: number
 export const BASELINE: InBody & { height: number } = {
   date: '2026-11-30', height: 164, weight: 60.1, smm: 21.8, bfm: 19.6, pbf: 32.6, visceral: 8, whr: 0.8, bmr: 1245,
 };
+
+/** Numeric body-composition targets used by the progress tiles. */
+export const BODY_TARGETS = { pbf: 27, pbfRange: [26, 28], smmGain: 2.5, smmRange: [2, 3] };
 
 export const DEFAULT_GOALS = {
   items: ['Chân săn, có shape', 'Mông căng tròn', 'Bụng nhỏ, có line nhẹ', 'Line lưng', 'Vai tay có cơ'],

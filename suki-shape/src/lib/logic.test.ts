@@ -129,7 +129,7 @@ describe('weight and coach rules', () => {
     const sessions = [{ id: 1, date: '2026-12-21', type: 'legA', week: 1, startedAt: 1, finishedAt: 2, sets: {}, order: [], target: {} } as Session];
     const days = new Map<string, DayLog>([['2026-12-23', { date: '2026-12-23', protein: [], waterMl: 0, cardio: { kind: 'Bơi ếch', minutes: 30, at: 1 } }]]);
     const tip = coachTips('2026-12-21', '2026-12-23', days, sessions).find((t) => t.id === 'missed');
-    expect(tip?.body).toContain('Thứ bảy');
+    expect(tip?.body).toMatch(/thứ bảy/i);
     expect(tip?.action).toBeUndefined();
     const tip2 = coachTips('2026-12-21', '2026-12-23', new Map(), sessions).find((t) => t.id === 'missed');
     expect(tip2?.action?.type).toBe('upperA');
