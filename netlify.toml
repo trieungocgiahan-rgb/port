@@ -1,0 +1,11 @@
+# Deploys the Suki Shape app from its folder.
+[build]
+  base = "suki-shape"
+  command = "npm run build"
+  publish = "dist"
+
+# The service worker must never be cached, so updates reach the phone.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
