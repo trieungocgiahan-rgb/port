@@ -88,6 +88,16 @@ main{max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16
 .big{font-family:var(--display);font-weight:700;font-size:36px;line-height:44px;font-variant-numeric:tabular-nums lining-nums}
 .big small{font-family:var(--sans);font-size:16px;font-weight:500;color:var(--muted);margin-left:4px}
 .bar{height:16px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar.seg{display:flex;gap:2px}
+.bar.seg i{border-radius:0}
+.rhit{appearance:none;border:0;background:none;padding:0;margin:0;text-align:left;display:grid;gap:12px;width:100%;border-radius:20px;color:inherit}
+.rhit .ttl{font-family:var(--display);font-weight:600;font-size:24px;line-height:32px;flex:1}
+.rhit .go{font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:500;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i,.earn i{width:10px;height:10px;border-radius:999px;background:var(--pop);flex:none}
+.earn li span:first-child{display:inline-flex;align-items:center;gap:10px}
+.sheet h3{font-size:22px;line-height:30px;margin-top:4px}
 .bar i{display:block;height:100%;border-radius:999px;background-color:var(--pop);background-image:linear-gradient(180deg,var(--sheen),rgba(255,255,255,0) 60%);transition:width .9s var(--spring)}
 
 /* jar */
@@ -247,6 +257,10 @@ const CARDIO = ['bơi','đi bộ nhanh','đạp xe','nhảy'];
 const DAYS = ['chủ nhật','thứ hai','thứ ba','thứ tư','thứ năm','thứ sáu','thứ bảy'];
 const SHORT = ['CN','T2','T3','T4','T5','T6','T7'];
 const PROTEIN_PER_KG = 1.6, CARDIO_WEEK = 150;
+// reward jar: points for actions (not for body weight); one bigger weekly reward, and a 66-day habit track
+const JAR_GOAL = 20, HABIT_DAYS = 66;
+const SRC = [['lift','legs','tập tạ',3,'mỗi buổi'],['cardio','cardio','cardio từ 20 phút',2,'mỗi ngày'],['protein','protein','ăn đủ đạm',1,'mỗi ngày'],['sleep','sleep','ngủ từ 7 tiếng',1,'mỗi đêm'],['mob','upper','giãn cơ ngày nghỉ',1,'mỗi lần']];
+const REWARDS = [['bữa tự do','ăn món mình thèm, không đếm, không cần bù'],['đồ tập mới','một món nhỏ: tất, dây buộc tóc, bình nước'],['làm nail / spa','một buổi chăm mình'],['ngủ nướng','cuối tuần tắt báo thức']];
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -263,7 +277,7 @@ const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 
 
 /* ---------- state ---------- */
 const LS = 'candyjar.v1';
-const blankProfile = () => ({k:'profile', kg:52, sleep:8, plan:['rest','legs','cardio','upper','rest','legs','cardio'], u:0});
+const blankProfile = () => ({k:'profile', kg:52, sleep:8, plan:['rest','legs','cardio','upper','rest','legs','cardio'], reward:0, redeemed:{}, u:0});
 let S = {profile: blankProfile(), days:{}, sessions:{}, draft:null, dirty:[]};
 try { const raw = localStorage.getItem(LS); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 S.profile = Object.assign(blankProfile(), S.profile);
@@ -358,8 +372,9 @@ function suggest(k) {
 const bestW = k => Math.max(-1, ...Object.values(S.sessions).flatMap(s => (s.ex || []).filter(e => e.k === k && e.reps.length).map(e => e.w)));
 
 /* ---------- toast ---------- */
-let tt = 0;
+let tt = 0, lastToast = {at:0};
 function toast(text, area = 'legs') {
+  lastToast = {text, area, at:Date.now()};
   const t = $('#toast'); t.className = 'a-' + area; $('#toast-t').textContent = text;
   t.hidden = true; void t.offsetWidth; t.hidden = false;
   clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200);
@@ -422,10 +437,87 @@ function sleepCard() {
     <p class="meta">${esc(hint)} · mục tiêu ${hm(t)}</p></section>`;
 }
 
+/* ---------- reward jar ---------- */
+function dayPts(k) {
+  const d = getDay(k);
+  return {lift:sessionsOn(k).length ? 3 : 0, cardio:d.cardio.reduce((a, c) => a + c.min, 0) >= 20 ? 2 : 0,
+    protein:proteinOf(k) >= proteinGoal() ? 1 : 0, sleep:d.sleep != null && d.sleep >= 7 ? 1 : 0, mob:d.mob.length >= MOB.length ? 1 : 0};
+}
+function weekPts() {
+  const tk = today(), t = {lift:0, cardio:0, protein:0, sleep:0, mob:0};
+  for (const k of weekKeys()) if (k <= tk) { const p = dayPts(k); for (const x in t) t[x] += p[x]; }
+  t.total = t.lift + t.cardio + t.protein + t.sleep + t.mob;
+  return t;
+}
+const pts = () => weekPts().total;
+const rewardName = () => { const r = S.profile.reward; return typeof r === 'string' && r ? r : (REWARDS[r] || REWARDS[0])[0]; };
+function habitDays() {
+  const ks = new Set(Object.values(S.sessions).map(s => s.date));
+  for (const [k, d] of Object.entries(S.days)) if (d.cardio.length || d.mob.length >= MOB.length) ks.add(k);
+  return ks.size;
+}
+function weekMinutes() {
+  const wk = new Set(weekKeys());
+  const lift = Object.values(S.sessions).filter(s => wk.has(s.date)).reduce((a, s) => a + Math.max(1, Math.round((s.end - s.start) / 60000)), 0);
+  return lift + [...wk].reduce((a, k) => a + getDay(k).cardio.reduce((b, c) => b + c.min, 0), 0);
+}
+function nextSteps() {
+  const k = today(), p = dayPts(k), id = planFor(k), out = [];
+  if (!p.lift && (id === 'legs' || id === 'upper')) out.push(`tập ${PLANS[id].name} hôm nay +3`);
+  if (!p.cardio && id === 'cardio') out.push('cardio hôm nay +2');
+  if (!p.mob && id === 'rest') out.push('giãn cơ 10 phút +1');
+  if (!p.protein) out.push(`thêm ${Math.max(0, proteinGoal() - proteinOf(k))} g đạm +1`);
+  if (!p.sleep) out.push('ngủ đủ 7 tiếng +1');
+  return out;
+}
+function segBar(t) {
+  const max = Math.max(JAR_GOAL, t.total);
+  return `<span class="bar seg" role="progressbar" aria-label="hũ thưởng" aria-valuemin="0" aria-valuemax="${JAR_GOAL}" aria-valuenow="${t.total}" style="display:flex">${SRC.map(([k, ar]) => t[k] ? `<i class="a-${ar}" style="width:${t[k] / max * 100}%"></i>` : '').join('')}</span>`;
+}
+function rewardCard() {
+  const t = weekPts(), got = (S.profile.redeemed || {})[weekKeys()[0]], full = t.total >= JAR_GOAL, left = Math.max(0, JAR_GOAL - t.total);
+  const hint = got ? `đã mở “${got}” tuần này. thứ hai có hũ mới nha` : full ? 'hũ đầy rồi, mở ra thôi' : `còn ${left} kẹo · ${nextSteps().slice(0, 2).join(' · ') || 'mai làm tiếp nha'}`;
+  return `<section class="card">
+    <button class="rhit" data-act="reward" aria-label="hũ thưởng: ${t.total} trên ${JAR_GOAL} kẹo, xem chi tiết">
+      <span class="card-h"><span class="ttl">hũ thưởng</span><span class="tag num a-legs">${got ? 'đã mở' : full ? 'đầy rồi' : `${t.total}/${JAR_GOAL} kẹo`}</span></span>
+      ${segBar(t)}
+      <span class="meta">${esc(hint)}</span>
+      <span class="card-h"><span class="meta">phần thưởng: <b>${esc(rewardName())}</b></span><span class="go">xem chi tiết</span></span>
+    </button>
+    ${full && !got ? `<div class="a-legs"><button class="btn block" data-act="redeem">mở hũ: ${esc(rewardName())}</button></div>` : ''}
+  </section>`;
+}
+function rewardSheet() {
+  const t = weekPts(), got = (S.profile.redeemed || {})[weekKeys()[0]], full = t.total >= JAR_GOAL, hd = habitDays(), r = S.profile.reward;
+  const steps = nextSteps();
+  openSheet(`<h2>hũ thưởng tuần này</h2>
+    <p class="big">${t.total}<small>/ ${JAR_GOAL} kẹo</small></p>${segBar(t)}
+    <div class="legend">${SRC.map(([k, ar, lab]) => `<span class="a-${ar}"><i></i>${esc(lab)} <b class="num">${t[k]}</b></span>`).join('')}</div>
+    <p class="meta num">tuần này đã vận động ${weekMinutes()} phút. hũ mới mỗi thứ hai, kẹo cũ không cộng dồn.</p>
+    ${got ? `<p>đã mở “${esc(got)}” rồi, tận hưởng trọn vẹn nha.</p>` : full ? `<div class="a-legs"><button class="btn lg block" data-act="redeem">mở hũ: ${esc(rewardName())}</button></div>` :
+      `<h3>gần nhất hôm nay</h3><ul class="list">${steps.map(x => `<li><span>${esc(x)}</span></li>`).join('') || '<li><span>hôm nay đủ rồi, mai làm tiếp nha</span></li>'}</ul>`}
+    <h3>cách kiếm kẹo</h3>
+    <ul class="list earn">${SRC.map(([, ar, lab, n, per]) => `<li class="a-${ar}"><span><i></i>${esc(lab)}</span><span class="r num meta">+${n} ${esc(per)}</span></li>`).join('')}</ul>
+    <h3>phần thưởng khi đầy hũ</h3><p class="meta">đang chọn: <b>${esc(rewardName())}</b></p>
+    <div class="opts a-legs">${REWARDS.map(([n, sub], i) => `<button class="opt" data-act="rpick" data-i="${i}" aria-pressed="${r === i}"><i></i><span>${esc(n)}<br><small>${esc(sub)}</small></span></button>`).join('')}</div>
+    <form class="add" data-form="reward"><label class="sr" for="rw-in">phần thưởng tự đặt</label><input id="rw-in" maxlength="40" placeholder="tự đặt phần thưởng" value="${typeof r === 'string' ? esc(r) : ''}" style="flex:1;width:auto"><button class="btn quiet" type="submit">lưu</button></form>
+    <h3>thói quen</h3>
+    <div class="a-cardio stack" style="gap:8px"><p class="num"><b>${Math.min(hd, HABIT_DAYS)}</b> / ${HABIT_DAYS} ngày có vận động</p>
+    <div class="bar" role="progressbar" aria-label="thói quen" aria-valuemin="0" aria-valuemax="${HABIT_DAYS}" aria-valuenow="${hd}"><i style="width:${Math.min(100, hd / HABIT_DAYS * 100)}%"></i></div></div>
+    <p class="meta">trung bình khoảng 66 ngày thì việc tập thành thói quen tự động; lỡ một ngày không làm chậm lại đâu. kẹo thưởng cho việc mình làm, không cho cân nặng, và bữa tự do là một phần của kế hoạch nên không cần “bù”.</p>
+    <button class="btn lg block quiet" data-act="close">đóng</button>`);
+}
+function gained(before, start) {
+  const after = pts(); if (after <= before) return;
+  const crossed = before < JAR_GOAL && after >= JAR_GOAL;
+  const add = crossed ? 'hũ thưởng đầy rồi, mở thôi' : `+${after - before} kẹo vào hũ`;
+  if (lastToast.at >= start) toast(`${lastToast.text} · ${add}`, lastToast.area); else toast(add, crossed ? 'legs' : 'sleep');
+}
+
 function vToday() {
   const d = new Date();
   return `<header class="top"><div><p class="meta">${esc(greet())} · ${esc(dateLabel(d))}</p><h1>hôm nay</h1></div></header>
-  <div class="home stack">${jar()}${proteinCard()}${sleepCard()}</div>`;
+  <div class="home stack">${jar()}${rewardCard()}${proteinCard()}${sleepCard()}</div>`;
 }
 
 function vWorkout() {
@@ -528,7 +620,7 @@ function render() {
 
 /* ---------- sheets ---------- */
 const sheet = $('#sheet');
-function openSheet(html) { $('#sheet-b').innerHTML = html; sheet.showModal(); }
+function openSheet(html) { $('#sheet-b').innerHTML = html; if (!sheet.open) sheet.showModal(); }
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 let pick = {type:'bơi', min:30};
 function cardioSheet() {
@@ -589,8 +681,15 @@ function stopRest() { clearInterval(rt); rest = null; $('#rest').hidden = true; 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, i = +b.dataset.i, d = +b.dataset.d, k = today();
-  const W = S.draft;
+  const W = S.draft, before = pts(), t0 = Date.now();
   switch (a) {
+    case 'reward': rewardSheet(); break;
+    case 'rpick': S.profile.reward = i; commit('profile'); rewardSheet(); break;
+    case 'redeem': {
+      const wk = weekKeys()[0]; S.profile.redeemed = Object.assign({}, S.profile.redeemed, {[wk]: rewardName()});
+      if (sheet.open) sheet.close(); wobble = true; commit('profile');
+      toast(`${rewardName()} đã mở, tận hưởng trọn vẹn nha 🍬`, 'legs'); break;
+    }
     case 'start': startWorkout(planFor(k)); break;
     case 'resume': location.hash = 'workout'; break;
     case 'home': location.hash = 'today'; break;
@@ -632,14 +731,20 @@ document.addEventListener('click', e => {
       ids.forEach(id => dirty.add(id)); persist(); render(); flushSoon(); toast('sạch bong rồi, bắt đầu lại nha', 'sleep'); break;
     }
   }
+  if (a !== 'wipe-yes') gained(before, t0);
 });
 document.addEventListener('submit', e => {
-  if (e.target.dataset.form !== 'protein') return;
+  const f = e.target.dataset.form; if (!f) return;
   e.preventDefault();
+  if (f === 'reward') {
+    const v = $('#rw-in').value.trim().slice(0, 40);
+    S.profile.reward = v || 0; commit('profile'); rewardSheet(); toast(v ? `phần thưởng: ${v}` : 'quay về bữa tự do', 'legs'); return;
+  }
   const g = Math.round(+$('#p-in').value); if (!(g > 0 && g <= 200)) return;
-  const k = today(), before = proteinOf(k);
+  const k = today(), before = proteinOf(k), p0 = pts(), t0 = Date.now();
   touchDay(k).protein.push({n:'khác', g}); commit('d-' + k);
   if (before < proteinGoal() && proteinOf(k) >= proteinGoal()) toast('đủ đạm hôm nay rồi nha', 'protein');
+  gained(p0, t0);
 });
 document.addEventListener('change', e => {
   const s = e.target.closest('[data-plan]'); if (!s) return;
