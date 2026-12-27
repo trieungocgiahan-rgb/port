@@ -94,12 +94,7 @@ h3 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4.25rem); line-height: 1; letter-
 .card p + p { margin-top: 12px; }
 .txt p:first-child { color: var(--soft); }
 
-/* Drawn covers for Contextuary and the study */
-.word { display: grid; align-content: center; background: #f0b3c1; padding: 7% 8%; container-type: inline-size; }
-.card .word .big { max-width: none; font-size: clamp(1.5rem, 8.6cqw, 5rem); line-height: 1.12; letter-spacing: -.03em; color: #17245f; }
-.word .hit { background: #2b45c4; color: #fff; padding: 0 .14em .04em; margin: 0 -.04em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.word small { display: block; margin-top: 1.5em; font-size: clamp(.875rem, 2.6cqw, 1.25rem); line-height: 1.45; color: #17245f; }
-.word small b { font-weight: 500; }
+/* Drawn cover for the study */
 .people { background: #eab04a; }
 .people svg { display: block; width: 100%; height: 100%; }
 
@@ -125,7 +120,7 @@ footer.wrap { padding-top: clamp(72px, 9vw, 144px); padding-bottom: 32px; color:
 
 @media (min-width: 700px) {
   .photos { overflow: visible; gap: clamp(10px, 1.1vw, 18px); }
-  .photos figure { flex: 1 1 0; height: clamp(360px, min(43vw, 66svh), 760px); }
+  .photos figure { flex: 1 1 0; height: clamp(380px, min(50vw, 74svh), 860px); }
   .photos figure:first-child { flex-grow: 1.9; }
   .card div.txt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
   .card div.txt p { margin: 0; }
@@ -219,12 +214,7 @@ footer.wrap { padding-top: clamp(72px, 9vw, 144px); padding-bottom: 32px; color:
 
     <div class="pair">
       <article class="card">
-        <!-- To use a screenshot, replace this whole figure with:
-             <figure><img src="work-contextuary.jpg" alt="DESCRIBE IT" loading="lazy"></figure> -->
-        <figure class="word">
-          <p class="big">She was <span class="hit">reticent</span> at first, then she picked up a brush.</p>
-          <small><b>reticent</b>, slow to say what you think or feel</small>
-        </figure>
+        <figure><img src="work-contextuary.jpg" alt="Contextuary showing the word ubiquitous in a passage, with its meaning in Vietnamese, an example and a short quiz" loading="lazy"></figure>
         <h3><a href="https://contextuary.app" target="_blank" rel="noopener">Contextuary</a></h3>
         <div class="txt">
           <p>SAT words are hard to hold on to when all you have is a list.</p>
