@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trieu Ngoc Gia Han</title>
+<meta name="description" content="Gia Han designs products, runs community programmes and does research on how people express themselves. Based in Ho Chi Minh City, Vietnam.">
+<meta property="og:title" content="Trieu Ngoc Gia Han">
+<meta property="og:description" content="I design products, run community programmes and do research on how people express themselves.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23a82a58'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --ink: #18181a;
+  --soft: #5b5b61;
+  --tone: #e9e9eb;
+  --accent: #a82a58;
+  --gap: clamp(88px, 13vw, 168px);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.65 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 500; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 max(22px, 4vw);
+}
+
+/* Links */
+a {
+  color: var(--accent);
+  text-decoration: underline transparent 1px;
+  text-underline-offset: .28em;
+  transition: text-decoration-color .2s;
+}
+main a { text-decoration-color: rgb(168 42 88 / .28); }
+a:hover, main a:hover { text-decoration-color: currentColor; }
+a:focus-visible, .photos:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+/* Every link that opens a new tab gets the arrow automatically */
+a[target="_blank"]::after { content: "\00a0↗"; }
+a[target="_blank"]::after { content: "\00a0↗" / " (opens in a new tab)"; }
+
+.skip { position: absolute; left: -999px; top: 8px; padding: 8px 12px; background: var(--bg); }
+.skip:focus { left: 8px; }
+
+/* Things still to fill in. Delete this rule when none are left. */
+mark { background: var(--tone); color: var(--ink); padding: .1em .35em; border-radius: 3px; }
+
+/* Top bar */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 32px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+.bar a { display: inline-block; padding: 8px 0; color: var(--ink); }
+.bar a:hover { color: var(--accent); }
+.name { font-weight: 500; }
+.bar ul { display: flex; gap: 22px; }
+
+/* Hero photos: swipe on a phone, side by side from 700px */
+.photos {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 22px;
+  scrollbar-width: none;
+}
+.photos::-webkit-scrollbar { display: none; }
+.photos figure { flex: 0 0 82%; height: 108vw; max-height: 560px; scroll-snap-align: start; }
+
+/* Images. The tone shows until the photo has loaded. */
+figure { position: relative; background: var(--tone); overflow: hidden; }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+figure.missing img { visibility: hidden; }
+figure.missing::after {
+  content: attr(data-file);
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  color: var(--soft);
+  font-size: .875rem;
+}
+
+/* Intro */
+.intro { padding-top: clamp(56px, 8vw, 104px); }
+.intro h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); line-height: 1.15; letter-spacing: -.025em; }
+.intro p { max-width: 34em; margin-top: 24px; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); line-height: 1.6; }
+
+/* Sections */
+section { padding-top: var(--gap); scroll-margin-top: -40px; }
+h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.01em; margin-bottom: 32px; }
+.text { max-width: 60ch; }
+.text p + p { margin-top: 12px; }
+
+.now li { display: flex; gap: 20px; }
+.now li + li { margin-top: 24px; }
+.now li > span:first-child { flex: 0 0 1.4em; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* Selected work */
+.card { display: grid; gap: 24px; scroll-margin-top: 32px; }
+.card + .card { margin-top: 72px; }
+.card figure { aspect-ratio: 4 / 3; }
+h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.02em; margin-bottom: 16px; }
+.card p { max-width: 44ch; }
+.card p + p { margin-top: 12px; }
+.card p:first-of-type { color: var(--soft); }
+
+/* Honours */
+.honours li + li { margin-top: 20px; }
+.honours b { display: block; font-weight: 500; }
+.honours span { color: var(--soft); }
+
+/* Contact */
+.email { font-size: clamp(1.125rem, .8rem + 1.8vw, 1.75rem); letter-spacing: -.015em; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px; }
+.links a { display: inline-block; padding: 8px 0; }
+
+footer.wrap { padding-top: var(--gap); padding-bottom: 40px; color: var(--soft); font-size: .875rem; }
+
+@media (min-width: 700px) {
+  .photos { overflow: visible; gap: 16px; }
+  .photos figure { flex: 1 1 0; height: clamp(340px, 42vw, 500px); }
+  .photos figure:first-child { flex-grow: 1.7; }
+  .card { grid-template-columns: 7fr 5fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .card + .card { margin-top: 96px; }
+}
+@media (min-width: 900px) {
+  .split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+  .split h2 { margin: 0; }
+  .intro { padding-left: 288px; }
+  .honours { max-width: none; }
+  .honours li { display: flex; gap: 16px; }
+  .honours li + li { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  a { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap bar" id="top">
+  <a class="name" href="#top">Trieu Ngoc Gia Han</a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#work">work</a></li>
+      <li><a href="#research">research</a></li>
+      <li><a href="#art">art</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- HERO: put your photos next to this file. Rewrite each alt to describe the photo you use. -->
+  <div class="photos" role="group" aria-label="Photos of Gia Han at work">
+    <figure><img src="hero-1.jpg" alt="Gia Han leading a Dream Strokes art session" fetchpriority="high"></figure>
+    <figure><img src="hero-2.jpg" alt="Gia Han sketching a product screen at her desk" loading="lazy"></figure>
+    <figure><img src="hero-3.jpg" alt="Gia Han painting" loading="lazy"></figure>
+  </div>
+
+  <div class="intro">
+    <h1>Hi, I'm Gia Han.</h1>
+    <p>I'm in Grade 12 at Trung Vuong High School in Ho Chi Minh City, Vietnam. I design products, run community programmes and do research on how people express themselves. It all keeps coming back to one question, what makes it easier for people to take part? <mark>[PERSONAL DETAIL]</mark></p>
+  </div>
+
+  <section class="split" aria-labelledby="now-title">
+    <h2 id="now-title">What I'm up to</h2>
+    <!-- role="list" keeps list semantics in Safari -->
+    <ol class="now text" role="list">
+      <li><span>01</span><span>Founder and project director of <a href="https://netmoproject.page" target="_blank" rel="noopener">Dream Strokes</a>, an arts-based emotional-learning programme for children in shelters and older adults in care homes. We're a team of 25 across 6 cities and provinces in Vietnam.</span></li>
+      <li><span>02</span><span>Founder and product designer of <a href="https://contextuary.app" target="_blank" rel="noopener">Contextuary</a>, SAT vocabulary in context, with about 2,200 visitors and 500+ registered users.</span></li>
+      <!-- When you have the link: <a href="YOUR LINK" target="_blank" rel="noopener">Together!</a> -->
+      <li><span>03</span><span>Co-founder and UI/UX designer of Together! <mark>[TO FILL link]</mark>, a shared journal now used by Dream Strokes and 20+ other projects.</span></li>
+      <li><span>04</span><span>R&amp;D intern at Brain-Life, where I process EEG recordings in Python and analyse student surveys.</span></li>
+      <li><span>05</span><span>R&amp;D at TeenCare (remote), across user interviews, data cleaning, weekly pain-point analysis, UI/UX and a story-based format for teen mental-health surveys.</span></li>
+      <li><span>06</span><span>First author of <a href="#research">a study with 68 young adults</a> comparing art-making and AI-guided dialogue, under review at the National High School Journal of Science.</span></li>
+    </ol>
+  </section>
+
+  <section id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Selected work</h2>
+
+    <article class="card">
+      <figure><img src="work-dream-strokes.jpg" alt="Artwork made in a Dream Strokes session" loading="lazy"></figure>
+      <div>
+        <h3><a href="https://netmoproject.page" target="_blank" rel="noopener">Dream Strokes</a></h3>
+        <p>Feelings can be hard to put into words, whether you're a child in a shelter or an older adult in a care home.</p>
+        <p>I founded and direct a programme that uses art for emotional learning.</p>
+        <p>We're now a team of 25 across 6 cities and provinces.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <figure><img src="work-contextuary.jpg" alt="A Contextuary screen showing an SAT word in context" loading="lazy"></figure>
+      <div>
+        <h3><a href="https://contextuary.app" target="_blank" rel="noopener">Contextuary</a></h3>
+        <p>SAT words are hard to hold on to when all you have is a list.</p>
+        <p>I designed a way to learn them in context, in Figma, with a front end in React.</p>
+        <p>It's had about 2,200 visitors and has 500+ registered users.</p>
+      </div>
+    </article>
+
+    <article class="card" id="research">
+      <figure><img src="work-ai-art-study.jpg" alt="Materials from the study on art-making and AI-guided dialogue" loading="lazy"></figure>
+      <div>
+        <h3>The AI &amp; Art study</h3>
+        <p>People can express themselves by making art or by talking with an AI, and I wanted to see how the two compare.</p>
+        <p>I compared them in a study with 68 young adults, as first author.</p>
+        <p>It's under review at the National High School Journal of Science.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="split" aria-labelledby="honours-title">
+    <h2 id="honours-title">Honours</h2>
+    <ul class="honours text" role="list">
+      <li><b>International Psychology Olympiad</b> <span>Silver Award, 1st in Asia, Top 15 global</span></li>
+      <li><b>IMOCSEA</b> <span>Gold Medal, Top 3 in Vietnam, represented Vietnam internationally</span></li>
+      <li><b>RAIS Essay Competition</b> <span>Top 2 of about 450</span></li>
+      <li><b>Ho Chi Minh City Youth Creativity Contest</b> <span>Second Prize, Feel-it! emotion cards</span></li>
+    </ul>
+  </section>
+
+  <section class="split" id="art" aria-labelledby="art-title">
+    <h2 id="art-title">What I like to make</h2>
+    <div class="text">
+      <p>I paint in acrylic, ink and digital.</p>
+      <p>I shoot and colour-grade photographs.</p>
+      <p>I write and direct short films.</p>
+      <!-- When you have the link: <p><a href="YOUR LINK" target="_blank" rel="noopener">See my art portfolio</a></p> -->
+      <p>See my art portfolio <mark>[TO FILL link]</mark></p>
+    </div>
+  </section>
+
+  <section class="split" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+    <div>
+      <p><a class="email" href="mailto:trieungocgiahan@gmail.com">trieungocgiahan@gmail.com</a></p>
+      <ul class="links" role="list">
+        <!-- When the CV has no phone number: <a href="YOUR LINK" target="_blank" rel="noopener">CV (PDF)</a> -->
+        <li>CV (PDF) <mark>[TO FILL link]</mark></li>
+        <!-- Replace TO-FILL in each address, then delete the <mark> -->
+        <li><a href="https://www.linkedin.com/in/TO-FILL" target="_blank" rel="noopener">LinkedIn</a> <mark>[TO FILL]</mark></li>
+        <li><a href="https://www.instagram.com/TO-FILL" target="_blank" rel="noopener">Instagram</a> <mark>[TO FILL]</mark></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">© 2026 Gia Han</footer>
+
+<script>
+{
+  // Until a photo exists, show its file name on a plain tone instead of a broken image.
+  const markMissing = img => {
+    img.parentElement.dataset.file = img.getAttribute('src');
+    img.parentElement.classList.add('missing');
+  };
+  for (const img of document.querySelectorAll('figure img')) {
+    if (img.complete && !img.naturalWidth && img.loading !== 'lazy') markMissing(img);
+    img.addEventListener('error', () => markMissing(img));
+  }
+
+  // Let keyboard users scroll the photos, but only when they actually scroll.
+  const photos = document.querySelector('.photos');
+  const setFocusable = () => {
+    if (photos.scrollWidth > photos.clientWidth + 1) photos.tabIndex = 0;
+    else photos.removeAttribute('tabindex');
+  };
+  setFocusable();
+  addEventListener('resize', setFocusable);
+}
+</script>
+</body>
+</html>
