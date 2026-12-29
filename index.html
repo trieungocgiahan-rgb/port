@@ -3,302 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trieu Ngoc Gia Han</title>
-<meta name="claude:search" content="Personal website of Gia Han, a Grade 12 student in Ho Chi Minh City who designs products, runs community programmes and does research. One page with large pictures, current projects, selected work, honours, art and contact details. A portfolio.">
-<meta name="description" content="Gia Han designs products, runs community programmes and does research on how people express themselves. Based in Ho Chi Minh City, Vietnam.">
-<meta property="og:title" content="Trieu Ngoc Gia Han">
-<meta property="og:description" content="I design products, run community programmes and do research on how people express themselves.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%232b45c4'/%3E%3C/svg%3E">
+<title>Gia Han</title>
+<meta name="claude:search" content="Minimal personal website of Gia Han. One page with large photos, a few short lines, two small lists, a wall of art and a blank space where the visitor can draw with a brush. A portfolio.">
+<meta name="description" content="Gia Han makes things that help people take part and say how they feel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 21C10 5 16 7 15 16s6 9 12-5' fill='none' stroke='%232b45c4' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&display=swap">
 <style>
 :root {
   color-scheme: light;
-  --bg: #fcfcfb;
-  --ink: #141416;
-  --soft: #5a5a60;
-  --line: #dededc;
-  --accent: #2b45c4;
-  --edge: clamp(20px, 3.4vw, 56px);
-  --gap: clamp(104px, 14vw, 216px);
-  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --ink: #161618; --soft: #5c5c62; --blue: #2b45c4;
+  --edge: clamp(20px, 3vw, 44px);
+  --gap: clamp(88px, 12vw, 168px);
 }
-* { box-sizing: border-box; min-width: 0; }
+* { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font: 400 1rem/1.6 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
-}
-h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
-ul, ol { list-style: none; }
-p, li { text-wrap: pretty; }
-.big, h1, h3 { font-family: var(--serif); font-weight: 400; text-wrap: balance; }
-h2 { font-size: 1rem; font-weight: 500; }
-.wrap { max-width: 1680px; margin: 0 auto; padding-left: var(--edge); padding-right: var(--edge); }
+body { background: #fff; color: var(--ink); font: 400 1rem/1.65 "Be Vietnam Pro", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+ul { list-style: none; }
+h1, h2 { font-size: 1rem; font-weight: 500; }
+header, main, footer { padding-left: var(--edge); padding-right: var(--edge); }
 
-/* Links */
-a { color: inherit; text-decoration: underline transparent 1px; text-underline-offset: .18em; transition: color .25s, text-decoration-color .25s; }
-a:hover { color: var(--accent); text-decoration-color: currentColor; }
-p a, .links a { color: var(--accent); text-decoration-color: rgb(43 69 196 / .3); }
-a:focus-visible, .photos:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-/* Links that open a new tab get their arrow here */
-a[target="_blank"]::after { content: "\00a0↗"; color: var(--accent); font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: .62em; vertical-align: .32em; }
+a { color: inherit; text-decoration: underline #b9b9be 1px; text-underline-offset: .28em; transition: color .2s, text-decoration-color .2s; }
+a:hover { color: var(--blue); text-decoration-color: currentColor; }
+a:focus-visible, button:focus-visible, .photos:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+a[target="_blank"]::after { content: "\00a0↗"; }
 a[target="_blank"]::after { content: "\00a0↗" / " (opens in a new tab)"; }
-/* smaller text needs a full-size arrow */
-.links a[target="_blank"]::after, p a[target="_blank"]::after { font-size: 1em; vertical-align: 0; }
-.skip { position: absolute; left: -999px; top: 8px; padding: 8px 12px; background: var(--bg); z-index: 2; }
-.skip:focus { left: 8px; }
+mark { background: #e9ecfa; color: var(--ink); padding: .1em .4em; }
 
-/* Things still to fill in. Delete this rule when none are left. */
-mark { background: #e9ecfa; color: var(--ink); font: 400 .875rem/1.4 "Be Vietnam Pro", system-ui, sans-serif; padding: .2em .5em; border-radius: 3px; vertical-align: middle; white-space: nowrap; }
+header { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; padding-bottom: 14px; }
+header ul { display: flex; gap: 24px; }
+header a { display: inline-block; padding: 8px 0; text-decoration-color: transparent; }
 
-/* Top bar */
-.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 32px; padding-top: 16px; padding-bottom: 16px; }
-.bar a { display: inline-block; padding: 8px 0; }
-.name { font-weight: 500; }
-.bar ul { display: flex; gap: clamp(18px, 2.4vw, 36px); }
+/* A photo covers its colour block as soon as the file exists. */
+figure { position: relative; overflow: hidden; background: var(--c); color: var(--t, #fff); }
+figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+figure span { position: absolute; left: 14px; right: 14px; bottom: 12px; font-size: .875rem; line-height: 1.45; }
 
-/* Pictures */
-figure { overflow: hidden; background: #ececea; }
-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-/* Hero: swipe on a phone, side by side from 700px */
-.photos { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--edge); padding: 0 var(--edge); scrollbar-width: none; }
+/* Three photos: one wide, two narrow, hung at different heights */
+.photos { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--edge); margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); scrollbar-width: none; }
 .photos::-webkit-scrollbar { display: none; }
-.photos figure { flex: 0 0 84%; height: min(112vw, 62svh); scroll-snap-align: start; }
+.photos figure { flex: 0 0 84%; height: min(118vw, 66svh); scroll-snap-align: start; }
 
-/* Intro */
-.intro { padding-top: clamp(48px, 7vw, 120px); }
-h1 { font-size: clamp(3.25rem, 11.2vw, 12rem); line-height: .92; letter-spacing: -.045em; margin-left: -.04em; }
-.intro p { max-width: 33em; margin-top: clamp(28px, 4vw, 64px); font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); line-height: 1.5; }
+.hello { padding-top: clamp(56px, 7vw, 104px); }
+.hello p, .hello h1 { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.625rem); font-weight: 400; line-height: 1.5; max-width: 34em; }
+.hello p { margin-top: .5em; }
 
-section { padding-top: var(--gap); }
-section > h2 { margin-bottom: 24px; }
+.lists { display: grid; gap: 48px; padding-top: clamp(56px, 6vw, 88px); }
+.lists li { margin-top: 12px; max-width: 30em; }
 
-/* What I'm up to */
-.now li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 8px 0; padding: 26px 0; border-top: 1px solid var(--line); }
-.now .n { color: var(--accent); font-variant-numeric: tabular-nums; padding-top: .45rem; }
-.now .big { font-size: clamp(1.875rem, 1.4rem + 1.9vw, 3.25rem); line-height: 1.05; letter-spacing: -.025em; }
-.now .what { grid-column: 2; color: var(--soft); max-width: 60ch; }
-.now .what b { color: var(--ink); font-weight: 500; }
+/* The visitor's space */
+.yours { padding-top: var(--gap); }
+.yours div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+.yours button { flex: none; font: inherit; color: var(--soft); background: none; border: 0; padding: 8px 0; cursor: pointer; text-decoration: underline #b9b9be 1px; text-underline-offset: .28em; }
+.yours button:hover { color: var(--blue); }
+canvas { display: block; width: 100%; height: clamp(280px, 44vw, 540px); margin-top: 8px; background: #f6f6f7; touch-action: none; cursor: crosshair; }
 
-/* Selected work */
-.card figure { aspect-ratio: 4 / 3; }
-.card { scroll-margin-top: 24px; }
-.card + .card { margin-top: 72px; }
-h3 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4.25rem); line-height: 1; letter-spacing: -.03em; margin: 24px 0 20px; }
-.card p { max-width: 42ch; }
-.card p + p { margin-top: 12px; }
-.txt p:first-child { color: var(--soft); }
+/* Art, hung like a wall rather than a grid */
+.art { columns: 2; column-gap: 10px; padding-top: var(--gap); }
+.art figure { break-inside: avoid; margin-bottom: 10px; aspect-ratio: var(--r); }
 
-/* Drawn cover for the study */
-.people { background: #eab04a; }
-.people svg { display: block; width: 100%; height: 100%; }
-
-/* Honours */
-.honours li { display: grid; gap: 2px; padding: 20px 0; border-top: 1px solid var(--line); }
-.honours .big { font-size: clamp(1.375rem, 1.2rem + .8vw, 2rem); line-height: 1.2; letter-spacing: -.015em; }
-.honours span:last-child { color: var(--soft); }
-
-/* What I like to make */
-.wide { height: clamp(300px, 46vw, 820px); }
-.make { padding-top: clamp(40px, 5vw, 88px); }
-.make .big { font-size: clamp(2rem, 1.2rem + 3.7vw, 5rem); line-height: 1.08; letter-spacing: -.035em; }
-.make .big + .big { margin-top: .28em; }
-.make .more { margin-top: 32px; }
-
-/* Contact */
-.email { font-size: clamp(1.55rem, 6.4vw, 7rem); line-height: 1.1; letter-spacing: -.04em; }
-p .email { color: var(--ink); text-decoration-color: transparent; }
-p .email:hover { color: var(--accent); text-decoration-color: currentColor; }
-.links { display: flex; flex-wrap: wrap; gap: 6px 36px; margin-top: clamp(24px, 3vw, 48px); }
-.links li { padding: 8px 0; }
-footer.wrap { padding-top: clamp(72px, 9vw, 144px); padding-bottom: 32px; color: var(--soft); font-size: .875rem; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 32px; padding-top: var(--gap); }
+.links li { padding: 6px 0; }
+footer { padding-top: 40px; padding-bottom: 32px; color: var(--soft); font-size: .875rem; }
 
 @media (min-width: 700px) {
-  .photos { overflow: visible; gap: clamp(10px, 1.1vw, 18px); }
-  .photos figure { flex: 1 1 0; height: clamp(380px, min(50vw, 74svh), 860px); }
+  .photos { overflow: visible; gap: clamp(12px, 1.4vw, 22px); align-items: flex-start; }
+  .photos figure { flex: 1 1 0; height: clamp(320px, min(44vw, 66svh), 760px); }
   .photos figure:first-child { flex-grow: 1.9; }
-  .card div.txt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-  .card div.txt p { margin: 0; }
-  #work > .card figure { aspect-ratio: 16 / 9; }
+  .photos figure:nth-child(2) { margin-top: clamp(28px, 5vw, 76px); }
+  .photos figure:nth-child(3) { margin-top: clamp(10px, 1.8vw, 28px); }
+  .lists { grid-template-columns: 1fr 1fr; }
+  .art { columns: 3; column-gap: clamp(12px, 1.4vw, 22px); }
+  .art figure { margin-bottom: clamp(12px, 1.4vw, 22px); }
 }
-@media (min-width: 960px) {
-  .intro { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
-  h1 { grid-column: 1 / -1; }
-  .intro p { grid-column: 6 / -1; }
-  .now li { grid-template-columns: 1fr 4fr 7fr; column-gap: 24px; align-items: baseline; padding: 32px 0; }
-  .now .n { padding: 0; }
-  .now .what { grid-column: 3; font-size: 1.125rem; }
-  .honours li { grid-template-columns: 5fr 7fr; column-gap: 24px; align-items: baseline; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 2vw, 36px); margin-top: clamp(96px, 9vw, 152px); }
-  .pair .card + .card { margin-top: clamp(96px, 11vw, 184px); }
-  .pair .card div.txt { display: block; }
-  .pair .card p + p { margin-top: 12px; }
-}
-@media (max-width: 959px) { .pair { margin-top: 72px; } }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card img { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
-  .card:hover img { transform: scale(1.025); }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  a { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } a { transition: none; } }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="wrap bar" id="top">
-  <a class="name" href="#top">Trieu Ngoc Gia Han</a>
-  <nav aria-label="Sections">
-    <ul>
-      <li><a href="#work">work</a></li>
-      <li><a href="#research">research</a></li>
-      <li><a href="#art">art</a></li>
-      <li><a href="#contact">contact</a></li>
-    </ul>
-  </nav>
+<header>
+  <h1>Gia Han</h1>
+  <nav aria-label="Main"><ul>
+    <li><a href="#art">art</a></li>
+    <li><a href="#links">cv</a></li>
+    <li><a href="mailto:trieungocgiahan@gmail.com">email</a></li>
+  </ul></nav>
 </header>
 
-<main id="main">
-
-  <!-- HERO: these paintings are stand-ins. Save your own photos over the same file names, then rewrite each alt.
-       hero-1 is landscape. hero-2 and hero-3 are portrait. -->
-  <div class="photos" role="group" aria-label="Photos">
-    <figure><img src="hero-1.jpg" alt="Stand-in painting of blue hills under an orange sun [TO FILL]" fetchpriority="high"></figure>
-    <figure><img src="hero-2.jpg" alt="Stand-in painting of three flowers in a blue vase [TO FILL]" loading="lazy"></figure>
-    <figure><img src="hero-3.jpg" alt="Stand-in painting of a pink branch under the moon [TO FILL]" loading="lazy"></figure>
+<main>
+  <!-- Put hero-1.jpg, hero-2.jpg, hero-3.jpg and art-1.jpg to art-6.jpg next to this file. They appear by themselves.
+       Then rewrite each alt to describe your photo and delete the <span>. -->
+  <div class="photos" role="group" aria-label="Photos of Gia Han at work">
+    <figure style="--c:#2b45c4"><span aria-hidden="true">hero-1, ảnh ngang<br>bạn đang làm cùng mọi người</span><img src="hero-1.jpg" alt="Gia Han at work [TO FILL]" onerror="this.remove()"></figure>
+    <figure style="--c:#f0b3c1;--t:#161618"><span aria-hidden="true">hero-2, ảnh dọc<br>bạn đang vẽ</span><img src="hero-2.jpg" alt="Gia Han painting [TO FILL]" onerror="this.remove()"></figure>
+    <figure style="--c:#17245f"><span aria-hidden="true">hero-3, ảnh dọc<br>bạn đang quay hoặc chụp</span><img src="hero-3.jpg" alt="Gia Han with a camera [TO FILL]" onerror="this.remove()"></figure>
   </div>
 
-  <div class="wrap intro">
-    <h1>Hi, I'm Gia Han.</h1>
-    <p>I'm in Grade 12 at Trung Vuong High School in Ho Chi Minh City, Vietnam. I design products, run community programmes and do research on how people express themselves. It all keeps coming back to one question, what makes it easier for people to take part? <mark>[PERSONAL DETAIL]</mark></p>
+  <div class="hello">
+    <p>Hi, I'm Gia Han. I'm in Grade 12 in Ho Chi Minh City.</p>
+    <p>I make things that help people take part and say how they feel.</p>
+    <p><mark>[PERSONAL DETAIL]</mark></p>
   </div>
 
-  <section class="wrap" aria-labelledby="now-title">
-    <h2 id="now-title">What I'm up to</h2>
-    <ol class="now" role="list">
-      <li><span class="n">01</span><span class="big"><a href="https://netmoproject.page" target="_blank" rel="noopener">Dream Strokes</a></span>
-        <span class="what"><b>Founder and project director.</b> An arts-based emotional-learning programme for children in shelters and older adults in care homes, with a team of 25 across 6 cities and provinces in Vietnam.</span></li>
-      <li><span class="n">02</span><span class="big"><a href="https://contextuary.app" target="_blank" rel="noopener">Contextuary</a></span>
-        <span class="what"><b>Founder and product designer.</b> SAT vocabulary in context, with about 2,200 visitors and 500+ registered users.</span></li>
-      <!-- When you have the link: <a href="YOUR LINK" target="_blank" rel="noopener">Together!</a> -->
-      <li><span class="n">03</span><span class="big">Together! <mark>[TO FILL link]</mark></span>
-        <span class="what"><b>Co-founder and UI/UX designer.</b> A shared journal now used by Dream Strokes and 20+ other projects.</span></li>
-      <li><span class="n">04</span><span class="big">Brain-Life</span>
-        <span class="what"><b>R&amp;D intern.</b> I process EEG recordings in Python and analyse student surveys.</span></li>
-      <li><span class="n">05</span><span class="big">TeenCare</span>
-        <span class="what"><b>R&amp;D, remote.</b> User interviews, data cleaning, weekly pain-point analysis, UI/UX, and a story-based format for teen mental-health surveys.</span></li>
-      <li><span class="n">06</span><span class="big"><a href="#research">AI &amp; Art</a></span>
-        <span class="what"><b>First author.</b> A study with 68 young adults comparing art-making and AI-guided dialogue, under review at the National High School Journal of Science.</span></li>
-    </ol>
+  <div class="lists">
+    <section>
+      <h2>What I'm up to</h2>
+      <ul role="list">
+        <li>running <a href="https://netmoproject.page" target="_blank" rel="noopener">Dream Strokes</a>, art sessions for children in shelters and older adults in care homes</li>
+        <li>designing <a href="https://contextuary.app" target="_blank" rel="noopener">Contextuary</a>, a way to learn SAT words in context</li>
+        <li>studying how making art compares with talking to an AI</li>
+      </ul>
+    </section>
+    <section>
+      <h2>What I like to make</h2>
+      <ul role="list">
+        <li>paintings in acrylic, ink and digital</li>
+        <li>photographs</li>
+        <li>short films</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="yours">
+    <div><h2>This part's yours. Draw something.</h2><button type="button" id="again">start over</button></div>
+    <canvas id="paper" aria-label="A blank space to draw in"></canvas>
   </section>
 
-  <section class="wrap" id="work" aria-labelledby="work-title">
-    <h2 id="work-title">Selected work</h2>
-
-    <article class="card">
-      <figure><img src="work-dream-strokes.jpg" alt="Stand-in painting of wide, colourful brushstrokes [TO FILL]" loading="lazy"></figure>
-      <h3><a href="https://netmoproject.page" target="_blank" rel="noopener">Dream Strokes</a></h3>
-      <div class="txt">
-        <p>Feelings can be hard to put into words, whether you're a child in a shelter or an older adult in a care home.</p>
-        <p>I founded and direct a programme that uses art for emotional learning.</p>
-        <p>We're now a team of 25 across 6 cities and provinces.</p>
-      </div>
-    </article>
-
-    <div class="pair">
-      <article class="card">
-        <figure><img src="work-contextuary.jpg" alt="Contextuary showing the word ubiquitous in a passage, with its meaning in Vietnamese, an example and a short quiz" loading="lazy"></figure>
-        <h3><a href="https://contextuary.app" target="_blank" rel="noopener">Contextuary</a></h3>
-        <div class="txt">
-          <p>SAT words are hard to hold on to when all you have is a list.</p>
-          <p>I designed a way to learn them in context, in Figma, with a front end in React.</p>
-          <p>It's had about 2,200 visitors and has 500+ registered users.</p>
-        </div>
-      </article>
-
-      <article class="card" id="research">
-        <!-- To use a photo, replace this whole figure with:
-             <figure><img src="work-ai-art-study.jpg" alt="DESCRIBE IT" loading="lazy"></figure> -->
-        <figure class="people"><svg id="people" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="68 small drawn marks, one for each person in the study"></svg></figure>
-        <h3>The AI &amp; Art study</h3>
-        <div class="txt">
-          <p>People can express themselves by making art or by talking with an AI, and I wanted to see how the two compare.</p>
-          <p>I compared them in a study with 68 young adults, as first author.</p>
-          <p>It's under review at the National High School Journal of Science.</p>
-        </div>
-      </article>
-    </div>
+  <section class="art" id="art" aria-label="Art">
+    <figure style="--c:#e2543a;--r:4/5"><span aria-hidden="true">art-1</span><img src="art-1.jpg" alt="[TO FILL]" loading="lazy" onerror="this.remove()"></figure>
+    <figure style="--c:#b9d3ea;--t:#161618;--r:4/3"><span aria-hidden="true">art-2</span><img src="art-2.jpg" alt="[TO FILL]" loading="lazy" onerror="this.remove()"></figure>
+    <figure style="--c:#eab04a;--t:#161618;--r:1"><span aria-hidden="true">art-3</span><img src="art-3.jpg" alt="[TO FILL]" loading="lazy" onerror="this.remove()"></figure>
+    <figure style="--c:#2f5546;--r:1"><span aria-hidden="true">art-4</span><img src="art-4.jpg" alt="[TO FILL]" loading="lazy" onerror="this.remove()"></figure>
+    <figure style="--c:#f0b3c1;--t:#161618;--r:3/2"><span aria-hidden="true">art-5</span><img src="art-5.jpg" alt="[TO FILL]" loading="lazy" onerror="this.remove()"></figure>
+    <figure style="--c:#2b45c4;--r:3/4"><span aria-hidden="true">art-6</span><img src="art-6.jpg" alt="[TO FILL]" loading="lazy" onerror="this.remove()"></figure>
   </section>
 
-  <section class="wrap" aria-labelledby="honours-title">
-    <h2 id="honours-title">Honours</h2>
-    <ul class="honours" role="list">
-      <li><span class="big">International Psychology Olympiad</span> <span>Silver Award, 1st in Asia, Top 15 global</span></li>
-      <li><span class="big">IMOCSEA</span> <span>Gold Medal, Top 3 in Vietnam, represented Vietnam internationally</span></li>
-      <li><span class="big">RAIS Essay Competition</span> <span>Top 2 of about 450</span></li>
-      <li><span class="big">Ho Chi Minh City Youth Creativity Contest</span> <span>Second Prize, Feel-it! emotion cards</span></li>
-    </ul>
-  </section>
-
-  <section id="art" aria-labelledby="art-title">
-    <figure class="wide"><img src="art.jpg" alt="Stand-in painting of a red sun over a blue sea [TO FILL]" loading="lazy"></figure>
-    <div class="wrap make">
-      <h2 id="art-title" style="margin-bottom:24px">What I like to make</h2>
-      <p class="big">I paint in acrylic, ink and digital.</p>
-      <p class="big">I shoot and colour-grade photographs.</p>
-      <p class="big">I write and direct short films.</p>
-      <!-- When you have the link: <p class="more"><a href="YOUR LINK" target="_blank" rel="noopener">See my art portfolio</a></p> -->
-      <p class="more">See my art portfolio <mark>[TO FILL link]</mark></p>
-    </div>
-  </section>
-
-  <section class="wrap" id="contact" aria-labelledby="contact-title">
-    <h2 id="contact-title">Contact</h2>
-    <p><a class="big email" href="mailto:trieungocgiahan@gmail.com">trieungocgiahan<wbr>@gmail.com</a></p>
-    <ul class="links" role="list">
-      <!-- When the CV has no phone number: <a href="YOUR LINK" target="_blank" rel="noopener">CV (PDF)</a> -->
-      <li>CV (PDF) <mark>[TO FILL link]</mark></li>
-      <!-- Replace TO-FILL in each address, then delete the <mark> -->
-      <li><a href="https://www.linkedin.com/in/TO-FILL" target="_blank" rel="noopener">LinkedIn</a> <mark>[TO FILL]</mark></li>
-      <li><a href="https://www.instagram.com/TO-FILL" target="_blank" rel="noopener">Instagram</a> <mark>[TO FILL]</mark></li>
-    </ul>
-  </section>
+  <ul class="links" id="links" role="list">
+    <li><a href="mailto:trieungocgiahan@gmail.com">trieungocgiahan@gmail.com</a></li>
+    <!-- When you have each link: <a href="YOUR LINK" target="_blank" rel="noopener">CV</a> -->
+    <li>CV <mark>[LINK]</mark></li>
+    <li>LinkedIn <mark>[LINK]</mark></li>
+    <li>Instagram <mark>[LINK]</mark></li>
+  </ul>
 </main>
-
-<footer class="wrap">© 2026 Gia Han</footer>
+<footer>© 2026 Gia Han</footer>
 
 <script>
 {
-  // The study cover: 68 marks, one per person. Half are brush loops, half are speech bubbles.
-  const colours = ['#2b45c4', '#17245f', '#e2543a', '#fbf3e4'];
-  let out = '';
-  for (let i = 0; i < 68; i++) {
-    // 8 rows, alternating 9 and 8 marks = 68
-    const pair = Math.floor(i / 17), k = i % 17, odd = k > 8;
-    const row = pair * 2 + (odd ? 1 : 0), col = odd ? k - 9 : k;
-    const x = 104 + col * 74 + (odd ? 37 : 0), y = 69 + row * 66;
-    const c = colours[(i * 7 + row) % 4], turn = (i * 47) % 50 - 25;
-    out += i % 2
-      ? `<path d="M-19-15h38v25h-22l-10 10v-10h-6z" fill="${c}" transform="translate(${x} ${y})"/>`
-      : `<path d="M-19 7C-15-20 1-20-1 0S13 17 19-9" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" transform="translate(${x} ${y}) rotate(${turn})"/>`;
-  }
-  document.getElementById('people').innerHTML = out;
+  // A flat brush made of bristles. Nothing drawn here is saved or sent anywhere.
+  const paper = document.getElementById('paper'), ctx = paper.getContext('2d');
+  const colours = ['#2b45c4', '#e2543a', '#eab04a', '#f0a3b5', '#2f5546'];
+  const first = () => ({ c: 0, p: Array.from({ length: 60 }, (_, i) => {
+    const t = i / 59;
+    return [.1 + .3 * t, .55 - .22 * Math.sin(t * 9) * (1 - t * .45)];
+  }) });
+  let strokes = [first()], current = null, next = 1;
 
-  // Let keyboard users scroll the photos, but only when they actually scroll.
+  const segment = (s, i) => {
+    const w = paper.clientWidth, h = paper.clientHeight, size = Math.max(15, Math.min(30, w / 34));
+    const [ax, ay] = s.p[i - 1], [bx, by] = s.p[i];
+    ctx.lineCap = 'round';
+    for (let b = 0; b < 16; b++) {
+      const grain = Math.sin(b * 12.9 + s.c * 4) * .5 + .5;
+      if (grain < .25 && (i + b * 5) % 23 < 7) continue; // dry patches
+      const o = (b / 15 - .5) * size;
+      ctx.strokeStyle = `color-mix(in srgb, ${colours[s.c]} ${Math.round(72 + grain * 28)}%, white)`;
+      ctx.lineWidth = size / 13 + grain;
+      ctx.beginPath();
+      ctx.moveTo(ax * w + o * .55, ay * h + o);
+      ctx.lineTo(bx * w + o * .55, by * h + o);
+      ctx.stroke();
+    }
+  };
+  const redraw = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    paper.width = paper.clientWidth * d;
+    paper.height = paper.clientHeight * d;
+    ctx.scale(d, d);
+    for (const s of strokes) for (let i = 1; i < s.p.length; i++) segment(s, i);
+  };
+  const add = e => {
+    const r = paper.getBoundingClientRect();
+    current.p.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]);
+    if (current.p.length > 1) segment(current, current.p.length - 1);
+  };
+  paper.addEventListener('pointerdown', e => {
+    if (current || e.button) return;
+    paper.setPointerCapture(e.pointerId);
+    current = { c: next++ % colours.length, p: [], id: e.pointerId };
+    strokes.push(current);
+    add(e);
+    current.p.push([current.p[0][0] + .001, current.p[0][1]]); // so a tap leaves a dab
+    segment(current, 1);
+  });
+  paper.addEventListener('pointermove', e => {
+    if (!current || e.pointerId !== current.id) return;
+    const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (all.length ? all : [e]).forEach(add);
+  });
+  const stop = e => { if (current && e.pointerId === current.id) current = null; };
+  paper.addEventListener('pointerup', stop);
+  paper.addEventListener('pointercancel', stop);
+  document.getElementById('again').addEventListener('click', () => { strokes = []; current = null; redraw(); });
+
+  // Keyboard users can scroll the photos when they actually scroll.
   const photos = document.querySelector('.photos');
-  const setFocusable = () => {
+  const fit = () => {
     if (photos.scrollWidth > photos.clientWidth + 1) photos.tabIndex = 0;
     else photos.removeAttribute('tabindex');
+    redraw();
   };
-  setFocusable();
-  addEventListener('resize', setFocusable);
+  fit();
+  addEventListener('resize', fit);
 }
 </script>
 </body>
